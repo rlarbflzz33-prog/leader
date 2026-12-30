@@ -7,6 +7,112 @@ const hero = $("#hero");
 const pirate = $("#pirate");
 const portal = $("#portal");
 const nextPortal = $("#portal-next");
+const portalGuide = $("#portal-guide");
+
+// ----- 포탈의 빛: 가는 빛줄기를 캔버스에 직접 그린다 -----
+const GLOW_W = 120;
+const GLOW_H = 220;
+const GLOW_SCALE = 3; // 화면을 확대해도 선이 뭉개지지 않게 3배로 그린다
+const BASE = GLOW_H - 12; // 바닥 높이
+
+// 0 ~ 1 사이의 고정된 난수 (줄기마다 늘 같은 값)
+const noise = (n) => Math.abs(Math.sin(n * 127.1) * 43758.5453) % 1;
+
+const glows = [$("#beam"), portal, nextPortal].map((element) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = GLOW_W * GLOW_SCALE;
+  canvas.height = GLOW_H * GLOW_SCALE;
+  canvas.className = "glow";
+  element.append(canvas);
+  const context = canvas.getContext("2d");
+  context.scale(GLOW_SCALE, GLOW_SCALE);
+  return { element, context };
+});
+
+// 아래(x1)에서 위(x2)로 갈수록 투명해지는 선 하나
+function streak(context, x1, x2, length, width, color, alpha) {
+  const gradient = context.createLinearGradient(0, BASE, 0, BASE - length);
+  gradient.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+  gradient.addColorStop(0.35, `rgba(${color}, ${alpha * 0.85})`);
+  gradient.addColorStop(1, `rgba(${color}, 0)`);
+  context.strokeStyle = gradient;
+  context.lineWidth = width;
+  context.beginPath();
+  context.moveTo(x1, BASE);
+  context.lineTo(x2, BASE - length);
+  context.stroke();
+}
+
+// 가운데가 밝고 가장자리로 갈수록 사라지는 타원
+function halo(context, y, radiusX, radiusY, stops) {
+  context.save();
+  context.translate(GLOW_W / 2, y);
+  context.scale(radiusX, radiusY);
+  const gradient = context.createRadialGradient(0, 0, 0, 0, 0, 1);
+  stops.forEach(([offset, color]) => gradient.addColorStop(offset, color));
+  context.fillStyle = gradient;
+  context.fillRect(-1, -1, 2, 2);
+  context.restore();
+}
+
+function drawGlow(context, time) {
+  const middle = GLOW_W / 2;
+  // 줄기마다 다른 속도로 천천히 오르내리는 값 (0 ~ 1)
+  const wave = (i) => 0.5 + 0.5 * Math.sin(time * (0.8 + noise(i + 3) * 1.6) + noise(i + 7) * 6.28);
+  context.clearRect(0, 0, GLOW_W, GLOW_H);
+
+  // 아치 모양의 옅은 연보라빛 몸통
+  context.save();
+  context.filter = "blur(6px)";
+  const body = context.createLinearGradient(0, BASE, 0, BASE - 100);
+  body.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+  body.addColorStop(0.4, "rgba(232, 222, 255, 0.7)");
+  body.addColorStop(1, "rgba(190, 150, 210, 0.3)");
+  context.fillStyle = body;
+  context.beginPath();
+  context.moveTo(middle - 34, BASE);
+  context.bezierCurveTo(middle - 37, BASE - 125, middle + 37, BASE - 125, middle + 34, BASE);
+  context.fill();
+  context.restore();
+
+  // 몸통 안의 촘촘한 결
+  for (let i = 0; i < 70; i++) {
+    const side = (i / 69) * 2 - 1; // -1(왼쪽 끝) ~ 1(오른쪽 끝)
+    const start = middle + side * 30;
+    const length = (40 + 56 * Math.sqrt(1 - side * side * 0.9)) * (0.65 + 0.35 * wave(i)) + noise(i) * 10;
+    const color = i % 3 === 0 ? "255, 255, 255" : i % 3 === 1 ? "176, 150, 255" : "226, 190, 236";
+    streak(context, start, start + side * 7, length, 0.5 + noise(i + 1) * 1.1, color, 0.3 + 0.6 * wave(i + 20));
+  }
+
+  // 아치 위로 길게 솟는 실선
+  for (let i = 0; i < 13; i++) {
+    const start = middle + (i - 6) * 4.6 + (noise(i + 50) - 0.5) * 4;
+    const length = 110 + noise(i + 60) * 80 + wave(i + 40) * 25;
+    streak(context, start, start, length, 0.7, "255, 255, 255", 0.5 + 0.5 * wave(i + 90));
+  }
+
+  // 바닥에서 부채꼴로 터지는 짧고 밝은 빛
+  for (let i = 0; i < 36; i++) {
+    const side = (i / 35) * 2 - 1;
+    const start = middle + side * 27;
+    const length = 14 + noise(i + 30) * 24 * (0.6 + 0.4 * wave(i + 70));
+    streak(context, start, start + side * 13, length, 1.2, "200, 230, 255", 0.9);
+  }
+  halo(context, BASE - 4, 44, 17, [
+    [0, "rgba(255, 255, 255, 1)"],
+    [0.5, "rgba(255, 255, 255, 0.9)"],
+    [0.75, "rgba(190, 225, 255, 0.55)"],
+    [1, "rgba(190, 170, 255, 0)"],
+  ]);
+}
+
+function animateGlows(now) {
+  glows.forEach(({ element, context }) => {
+    if (element.offsetParent) drawGlow(context, now / 1000); // 보이는 포탈만 그린다
+  });
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(animateGlows);
+}
+requestAnimationFrame(animateGlows);
 const miniPortals = [...document.querySelectorAll(".map-inside .mini-portal")];
 const talk = $("#talk");
 const dialog = $("#dialog");
@@ -43,7 +149,7 @@ const floorAt = (position) => (scene === "inside" ? rooms[roomAt(position)].floo
 let scene = "outside";
 let x = scenes.outside.start;
 let height = 0;
-let speed = 0;
+let airTime = null; // 점프를 시작한 뒤 지난 시간(초). 땅에 있으면 null
 let facing = 1;
 let camera = 0;
 let arrived = false;
@@ -58,12 +164,14 @@ const found = new Set();
 const STAND = "images/stand.png";
 const WALK = [1, 2, 3, 4].map((n) => `images/walk${n}.png`);
 WALK.forEach((path) => (new Image().src = path));
+const PRONE = "images/prone.png"; // 엎드린 자세
+new Image().src = PRONE;
 
-// 캐릭터 움직임: 속도, 걸음 박자, 착지 눌림, 엎드림 정도, 발사 반동
+// 캐릭터 움직임: 속도, 걸음 박자, 발사 반동
+const WALK_SPEED = 135; // 화면 끝에서 끝까지(40 ~ 580) 약 4초
+const WALK_BOB = 1.5; // 걸을 때 몸이 위아래로 흔들리는 폭(px)
 let velocity = 0;
 let step = 0;
-let squash = 0;
-let crouch = 0;
 let kick = 0;
 
 // 창 크기에 맞춰 게임 화면을 확대/축소한다
@@ -102,7 +210,36 @@ function arrive() {
 $("#sub").addEventListener("animationend", (event) => {
   if (event.animationName === "sail-in") arrive();
 });
-setTimeout(arrive, 4200); // 애니메이션이 꺼진 환경 대비
+
+// ----- 입장 컷신: 메인 페이지에서 나를 눌러 들어오면 한 번 나온다 -----
+// 장면이 바뀌는 시간은 style.css 의 animation-delay 로 정한다
+const cutscene = $("#cutscene");
+
+// 화면을 지나가는 하얀 속도선
+for (let i = 0; i < 16; i++) {
+  const speedLine = document.createElement("span");
+  speedLine.style.top = `${(i * 61) % 100}%`;
+  speedLine.style.width = `${18 + ((i * 13) % 25)}vw`;
+  speedLine.style.animationDuration = `${0.3 + ((i * 7) % 5) / 14}s`;
+  speedLine.style.animationDelay = `-${((i * 11) % 10) / 14}s`;
+  $(".cut-lines").append(speedLine);
+}
+
+// 컷신 동안에는 노틸러스호를 멈춰 두었다가, 끝난 뒤에 들어오게 한다
+stage.classList.add("intro");
+let cutTimer = setTimeout(endCutscene, 3000); // 컷신이 나오는 동안에만 0이 아니다
+
+// 3초가 지나거나 건너뛰면: 하얀빛을 걷어 내고 게임을 시작한다
+function endCutscene() {
+  if (!cutTimer) return;
+  clearTimeout(cutTimer);
+  cutTimer = 0;
+  stage.classList.remove("intro");
+  setTimeout(arrive, 4200); // 애니메이션이 꺼진 환경 대비
+  cutscene.classList.add("out");
+  setTimeout(() => (cutscene.hidden = true), 600);
+}
+cutscene.addEventListener("click", endCutscene);
 
 // ----- 포탈 이동 -----
 // 가까이 있는 포탈의 도착지를 돌려준다. 포탈이 없으면 null
@@ -151,14 +288,14 @@ const npcs = [
     room: 1,
     name: "견습 마법사",
     face: "images/wizard.svg",
-    line: "안녕! 귤이 좋아하는 영화는 해리포터래. 최애 기숙사는 후플푸프! 성실함과 의리를 소중히 여기는 점이 마음에 든대.",
+    line: "쉿, 비밀 하나 알려줄게! 귤이 제일 좋아하는 영화는 해리포터야. 기숙사를 고르라면 무조건 후플푸프래. 성실하고 의리 있는 사람들이 모인 곳이라서 마음에 든대.",
   },
   {
     element: $(".chef"),
     room: 3,
     name: "판다 요리사",
     face: "images/chef-face.png",
-    line: "어서 와! 귤이 가장 좋아하는 건 스쿠버다이빙이래. 일본에서 스노클링 가이드를 했고, 스쿠버다이빙 강사래.",
+    line: "어서 와! 오늘의 특선 메뉴는 '바닷속'이야. 귤이 제일 좋아하는 건 스쿠버다이빙이래. 일본 미야코지마에서 스노클링 가이드로 일했고, 지금은 스쿠버다이빙 강사래!",
   },
 ];
 let talking = null; // 지금 말하고 있는 NPC
@@ -239,8 +376,20 @@ $("#close").addEventListener("click", () => {
 });
 
 // ----- 행동 -----
+const JUMP_HEIGHT = 64; // 캐릭터 키만큼
+const RISE = 0.22; // 올라가는 시간(초): 빠르게
+const HANG = 0.1; // 꼭대기에서 멈추는 시간
+const FALL = 0.3; // 내려오는 시간
+
 function jump() {
-  if (height === 0) speed = 230;
+  if (airTime === null) airTime = 0;
+}
+
+// 점프를 시작하고 t초 뒤의 높이
+function jumpHeight(t) {
+  if (t < RISE) return JUMP_HEIGHT * (1 - (1 - t / RISE) ** 2); // 빠르게 솟았다가 느려진다
+  if (t < RISE + HANG) return JUMP_HEIGHT;
+  return JUMP_HEIGHT * Math.max(0, 1 - ((t - RISE - HANG) / FALL) ** 2); // 점점 빠르게 떨어진다
 }
 
 function shoot() {
@@ -264,20 +413,20 @@ function shoot() {
 
 // 상태에 맞춰 캐릭터의 그림과 자세를 고른다. 몸은 그대로 두고 다리만 번갈아 내딛는다
 function pose(delta) {
-  const walk = height > 0 ? 0 : Math.min(1, Math.abs(velocity) / 210);
+  const walk = height > 0 ? 0 : Math.min(1, Math.abs(velocity) / WALK_SPEED);
   step = walk ? step + delta * 9 * walk : 0;
-  squash = Math.max(0, squash - delta * 6);
   kick = Math.max(0, kick - delta * 8);
 
-  // 점프 중에는 다리를 벌린 첫 번째 그림을 쓴다
-  const image = height > 0 ? WALK[0] : walk ? WALK[Math.floor(step) % WALK.length] : STAND;
+  // 점프 중에는 다리를 벌린 첫 번째 그림, 땅에서 ↓ 를 누르면 엎드린 그림을 쓴다
+  const prone = held.down && height === 0;
+  const image = height > 0 ? WALK[0] : prone ? PRONE : walk ? WALK[Math.floor(step) % WALK.length] : STAND;
+  pirate.classList.toggle("prone", prone);
   if (pirate.getAttribute("src") !== image) pirate.setAttribute("src", image);
 
-  const air = height > 0 ? (Math.abs(speed) / 230) * 0.12 : 0;
-  const wide = (1 - air * 0.6) * (1 + squash * 0.16) * (1 + crouch * 0.1);
-  const tall = (1 + air) * (1 - squash * 0.2) * (1 - crouch * 0.4);
+  // 한 걸음 내디딜 때마다 몸이 한 번 살짝 솟는다
+  const bob = walk ? Math.abs(Math.sin((step * Math.PI) / 2)) * WALK_BOB : 0;
   // 원래 그림이 왼쪽을 보고 있으므로 오른쪽(facing = 1)일 때 뒤집는다
-  pirate.style.transform = `translateX(${-facing * kick * 3}px) scale(${-facing * wide}, ${tall})`;
+  pirate.style.transform = `translate(${-facing * kick * 3}px, ${-bob}px) scale(${-facing}, 1)`;
 }
 
 function tick(now) {
@@ -289,16 +438,19 @@ function tick(now) {
   const prone = held.down && height === 0; // 엎드리면 걷지 않는다
   const direction = prone ? 0 : held.right - held.left;
   if (direction) facing = direction;
-  // 바로 최고 속도가 되지 않고, 출발할 때 빨라지고 멈출 때 살짝 미끄러진다
-  velocity += (direction * 210 - velocity) * Math.min(1, delta * 14);
-  if (prone || (!direction && Math.abs(velocity) < 5)) velocity = 0;
+  // 출발할 때는 빨라지고, 땅에서 방향키를 떼면 바로 멈춘다
+  velocity += (direction * WALK_SPEED - velocity) * Math.min(1, delta * 14);
+  if (prone || (!direction && (height === 0 || Math.abs(velocity) < 5))) velocity = 0;
   x = Math.min(left + width - 40, Math.max(left + 40, x + velocity * delta));
 
-  const airborne = height > 0;
-  height = Math.max(0, height + speed * delta);
-  speed = height > 0 ? speed - 720 * delta : 0;
-  if (airborne && height === 0) squash = 1; // 착지
-  crouch += ((prone ? 1 : 0) - crouch) * Math.min(1, delta * 18);
+  if (airTime !== null) {
+    airTime += delta;
+    height = jumpHeight(airTime);
+    if (airTime >= RISE + HANG + FALL) {
+      airTime = null; // 착지
+      height = 0;
+    }
+  }
 
   const floor = floorAt(x);
   camera = left + Math.min(width - VIEW, Math.max(0, x - left - VIEW / 2));
@@ -317,7 +469,19 @@ function tick(now) {
   });
   // 말을 건 자리에서 멀리 걸어가거나 방을 옮기면 대화창을 닫는다
   if (talking && (roomAt(x) !== talking.room || Math.abs(x - talkedAt) > 90)) endTalk();
-  $("#up-hint").hidden = !nearPortal();
+  const onPortal = nearPortal();
+  $("#up-hint").hidden = !onPortal;
+  portalGuide.hidden = !onPortal;
+  if (onPortal) {
+    // 지금 밟고 있는 포탈의 화면 위치
+    const position =
+      scene === "outside" ? scenes.outside.portal
+      : Math.abs(x - leftPortal(here)) < Math.abs(x - rightPortal(here)) ? leftPortal(here)
+      : rightPortal(here);
+    portalGuide.style.left = `${position - camera}px`;
+    portalGuide.style.top = `${floor}px`;
+    portalGuide.classList.toggle("flip", position - camera < VIEW / 2);
+  }
   $("#map-name").textContent = scene === "inside" ? `${["조종실", "객실 복도", "화물칸", "식당"][here]}` : "노틸러스 선착장";
   // 미니맵은 방마다 같은 칸 너비를 쓴다
   const onMap = (position) => (here + (position - rooms[here].left) / rooms[here].width) / rooms.length;
@@ -336,6 +500,12 @@ const moves = { ArrowLeft: "left", ArrowRight: "right", ArrowDown: "down" };
 const actions = { ArrowUp: enterPortal, Alt: jump, Control: shoot };
 
 document.addEventListener("keydown", (event) => {
+  if (cutTimer) {
+    // 컷신 중에는 Esc(건너뛰기)만 받는다
+    if (event.key === "Escape") endCutscene();
+    if (moves[event.key] || actions[event.key]) event.preventDefault();
+    return;
+  }
   if (moves[event.key]) {
     held[moves[event.key]] = true;
     event.preventDefault();

@@ -1,0 +1,391 @@
+/* 객실 복도의 숨겨진 포탈. --near(0 ~ 1)는 duel.js 가 거리에 따라 바꾼다 */
+.hidden-portal {
+  --near: 0;
+  position: absolute;
+  left: 508px;
+  top: 179px; /* 아래쪽이 복도 바닥(271px)에 닿는다 */
+  width: 60px;
+  height: 94px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+/* 참조 이미지 모양의 타원. 평소에는 거의 안 보이고, 다가갈수록 파란빛이 진해진다 */
+.hidden-portal::after {
+  content: "";
+  position: absolute;
+  inset: -14px -20px -18px; /* 테두리의 불꽃과 바닥의 빛이 타원 밖으로 나온다 */
+  background: url("images/hidden-portal-blue.svg") center / 100% 100% no-repeat;
+  opacity: calc(0.08 + var(--near) * 0.92);
+}
+
+/* 위에 서면 노란빛 */
+.hidden-portal.on::after {
+  background-image: url("images/hidden-portal.svg");
+  opacity: 1;
+  animation: portal-glow 0.8s ease-in-out infinite alternate;
+}
+
+/* 포탈 안에서 반짝이는 알갱이 */
+.hidden-portal i {
+  position: absolute;
+  z-index: 1;
+  inset: 8px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #ffffff 1px, transparent 2px) 0 0 / 17px 23px,
+    radial-gradient(circle, #ffffff 1px, transparent 2px) 9px 11px / 21px 19px;
+  opacity: 0;
+}
+
+.hidden-portal.on i {
+  animation: portal-sparkle 0.8s ease-in-out infinite alternate;
+}
+
+/* 옆에서 깜빡이는 파란 >> */
+.hidden-portal b {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  margin-left: 2px;
+  color: #2fb4ff;
+  font-size: 40px;
+  line-height: 1;
+  text-shadow: -2px 0 #ffffff, 2px 0 #ffffff, 0 -2px #ffffff, 0 2px #ffffff, 0 0 8px #3aa8ff;
+  visibility: hidden;
+}
+
+.hidden-portal.on b {
+  visibility: visible;
+  animation: portal-blink 0.6s steps(2, jump-none) infinite alternate;
+}
+
+@keyframes portal-glow { to { filter: brightness(1.15) drop-shadow(0 0 5px #ffd23f); } }
+@keyframes portal-sparkle { from { opacity: 0.2; } to { opacity: 0.8; } }
+@keyframes portal-blink { from { opacity: 0.15; } to { opacity: 1; } }
+
+#duel {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  overflow: hidden;
+  background: #0d0720;
+  color: #ffffff;
+}
+
+/* ----- 입장 컷신 (3.4초) ----- */
+#duel-intro {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background: radial-gradient(circle at 50% 50%, #4b2591, #170a38 55%, #07030f);
+  animation: duel-shake 0.45s 2.2s linear;
+}
+
+#duel.playing #duel-intro {
+  display: none;
+}
+
+/* 1) 마법진이 그려진다 */
+.duel-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 80vmin;
+  height: 80vmin;
+  border: 4px double #c9a6ff;
+  border-radius: 50%;
+  translate: -50% -50%;
+  box-shadow: 0 0 30px #8f6bff, inset 0 0 30px #8f6bff;
+  animation: duel-appear 0.7s both, duel-spin 8s linear infinite;
+}
+
+.duel-circle::before,
+.duel-circle::after {
+  content: "";
+  position: absolute;
+  inset: 14.6%;
+  border: 2px solid #ffd96b;
+}
+
+.duel-circle::after {
+  rotate: 45deg;
+}
+
+/* 2) 마법사가 오른쪽에서 나타나 지팡이를 휘두르고, 3) 내 캐릭터가 왼쪽에서 들어온다 */
+.duel-face {
+  position: absolute;
+  bottom: 24vh;
+  height: 38vmin;
+  image-rendering: pixelated;
+}
+
+.duel-wizard {
+  right: 10vw;
+  scale: -1 1;
+  animation: duel-from-right 0.45s 0.5s ease-out both;
+}
+
+.duel-me {
+  left: 10vw;
+  scale: -1 1;
+  animation: duel-from-left 0.45s 1.4s ease-out both;
+}
+
+.duel-spark {
+  position: absolute;
+  right: calc(10vw + 24vmin);
+  bottom: calc(24vh + 10vmin);
+  width: 18vmin;
+  height: 18vmin;
+  border-radius: 50%;
+  background: radial-gradient(#ffffff, #ffd23f 35%, transparent 70%);
+  animation: duel-spark 0.7s 1s ease-out both;
+}
+
+.duel-line {
+  position: absolute;
+  bottom: 10vh;
+  left: 50%;
+  width: max-content;
+  max-width: 90vw;
+  padding: 10px 18px;
+  border: 2px solid #c9a6ff;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.75);
+  font-weight: bold;
+  translate: -50% 0;
+  animation: duel-appear 0.3s 0.9s both;
+}
+
+/* 4) VS 가 내리꽂힌다 */
+.duel-vs {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: #ffd23f;
+  font-size: 22vmin;
+  font-style: italic;
+  font-weight: 900;
+  text-shadow: 6px 6px 0 #a3141f, 0 0 30px #ffffff;
+  translate: -50% -50%;
+  animation: duel-slam 0.25s 2.1s ease-in both;
+}
+
+/* 5) 하얀빛과 함께 결투장으로 */
+.duel-flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  pointer-events: none;
+  animation: duel-appear 0.4s 3s ease-in both;
+}
+
+/* ----- 결투 화면 ----- */
+#duel-arena {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+}
+
+#duel.playing #duel-arena {
+  display: flex;
+}
+
+.duel-board {
+  position: relative;
+  width: min(96vw, 960px, 130vh);
+}
+
+#duel-canvas {
+  display: block;
+  width: 100%;
+  border: 2px solid #c9a6ff;
+  image-rendering: pixelated;
+}
+
+#duel-result {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  text-align: center;
+}
+
+#duel-title {
+  color: #ffd23f;
+  font-size: 2rem;
+}
+
+#duel button {
+  padding: 4px 14px;
+  border: 1px solid #c9a6ff;
+  border-radius: 5px;
+  background: #4a2a7a;
+  color: #ffffff;
+  touch-action: none;
+}
+
+.duel-pad {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+@keyframes duel-appear { from { opacity: 0; } }
+@keyframes duel-spin { to { rotate: 360deg; } }
+@keyframes duel-from-right { from { opacity: 0; transform: translateX(-40vw); } }
+@keyframes duel-from-left { from { opacity: 0; transform: translateX(40vw); } }
+@keyframes duel-spark {
+  0% { opacity: 0; scale: 0.2; }
+  40% { opacity: 1; scale: 1.4; }
+  100% { opacity: 0.7; scale: 1; }
+}
+@keyframes duel-slam { from { opacity: 0; scale: 4; } }
+@keyframes duel-shake {
+  10%, 50%, 90% { transform: translate(-14px, 7px); }
+  30%, 70% { transform: translate(14px, -7px); }
+}
+
+/* 결투 중에는 뒤의 게임 화면을 숨긴다.
+   Edge 는 마우스 아래에 그림이 있으면 Ctrl 두 번으로 "이미지 확대" 창을 연다 */
+body:has(#duel:not([hidden])) .client {
+  visibility: hidden;
+}
+
+/* ----- 결투장 입장 퀴즈: 메이플 대화창 모양 ----- */
+#quiz {
+  position: fixed;
+  z-index: 85;
+  inset: 0; /* 화면 전체를 덮어 뒤의 게임 버튼이 눌리지 않게 한다 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.quiz-window {
+  width: min(500px, 100%);
+  padding: 10px 10px 6px;
+  border: 1px solid #1f4f73;
+  border-radius: 7px;
+  background: linear-gradient(#6fa9cc, #4a8bb4);
+  box-shadow: inset 0 0 0 1px #b9dcef, inset 0 0 0 4px #5c9cc3, inset 0 0 0 5px #2f6c94, 0 3px 14px rgba(0, 0, 0, 0.5);
+}
+
+.quiz-main {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #2f6c94;
+  border-radius: 6px;
+  background: #ececec;
+}
+
+.quiz-speech {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #c4c4c4;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #444444;
+  font-size: 0.9rem;
+}
+
+.quiz-slots {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  width: max-content;
+  margin-top: 14px;
+}
+
+.quiz-slots span {
+  width: 36px;
+  height: 40px;
+  border: 2px solid #555555;
+  color: #222222;
+  font-size: 1.3rem;
+  font-weight: bold;
+  line-height: 36px;
+  text-align: center;
+}
+
+.quiz-slots:focus-within span.next {
+  border-color: #1d6fd0;
+  box-shadow: 0 0 5px #5cb6ff;
+}
+
+/* 실제 입력창: 4칸 위에 투명하게 덮는다 */
+.quiz-slots input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  opacity: 0;
+  font-size: 16px; /* 휴대폰에서 화면이 확대되지 않게 한다 */
+}
+
+.quiz-slots.shake {
+  animation: quiz-shake 0.4s linear;
+}
+
+@keyframes quiz-shake {
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+.quiz-npc {
+  flex: none;
+  align-self: center;
+  width: 100px;
+  text-align: center;
+}
+
+.quiz-npc img {
+  display: block;
+  width: 68px;
+  margin: 0 auto 4px;
+  image-rendering: pixelated;
+}
+
+.quiz-npc span {
+  display: block;
+  padding: 1px 4px;
+  border: 2px solid #e8e8e8;
+  border-radius: 5px;
+  outline: 1px solid #777777;
+  background: linear-gradient(#b4b4b4, #6f6f6f);
+  color: #ffffff;
+  font-size: 0.75rem;
+  text-shadow: 1px 1px 0 #444444;
+}
+
+.quiz-buttons {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 5px;
+}
+
+.quiz-buttons button {
+  padding: 0 10px;
+  border: 1px solid #6c8f12;
+  border-radius: 4px;
+  background: linear-gradient(#e4f56a, #9cc51c);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  font-size: 0.75rem;
+  line-height: 19px;
+  text-shadow: 1px 1px 0 #5d7d0c;
+}
