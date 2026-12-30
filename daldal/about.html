@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>손지원 자기소개</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2/dist/galmuri.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="about.js" defer></script>
+</head>
+<body class="night">
+  <main class="about">
+    <header class="about-header">
+      <h1>자기소개 및 취미</h1>
+      <a id="home" class="cta" href="insa.html">처음으로</a>
+    </header>
+
+    <div class="about-top">
+      <section class="inventory">
+        <h2>자기소개</h2>
+        <div class="tabs" aria-hidden="true">
+          <span>장비</span><span>소비</span><span class="active">기타</span><span>설치</span><span>캐시</span>
+        </div>
+        <ul class="slots">
+          <li class="slot">
+            <button type="button" aria-label="이름" aria-describedby="tip-name">
+              <img src="images/icon-name.png" width="44" height="44" alt="">
+            </button>
+            <div class="tooltip" id="tip-name" role="tooltip">
+              <strong>이름</strong>
+              <div class="tooltip-body">
+                <img src="images/icon-name.png" width="44" height="44" alt="">
+                <p>손지원</p>
+              </div>
+            </div>
+          </li>
+          <li class="slot">
+            <button type="button" aria-label="생년월일" aria-describedby="tip-birthday">
+              <img src="images/icon-birthday.png" width="44" height="44" alt="">
+            </button>
+            <div class="tooltip" id="tip-birthday" role="tooltip">
+              <strong>생년월일</strong>
+              <div class="tooltip-body">
+                <img src="images/icon-birthday.png" width="44" height="44" alt="">
+                <p>2000.09.08.</p>
+              </div>
+            </div>
+          </li>
+          <li class="slot">
+            <button type="button" aria-label="이메일" aria-describedby="tip-email">
+              <img src="images/icon-email.png" width="44" height="44" alt="">
+            </button>
+            <div class="tooltip" id="tip-email" role="tooltip">
+              <strong>이메일</strong>
+              <div class="tooltip-body">
+                <img src="images/icon-email.png" width="44" height="44" alt="">
+                <p>sgo5488@<wbr>naver.com</p>
+              </div>
+            </div>
+          </li>
+          <li class="slot">
+            <button type="button" aria-label="전공" aria-describedby="tip-major">
+              <img src="images/icon-major.png" width="44" height="44" alt="">
+            </button>
+            <div class="tooltip" id="tip-major" role="tooltip">
+              <strong>전공</strong>
+              <div class="tooltip-body">
+                <img src="images/icon-major.png" width="44" height="44" alt="">
+                <p>경영학과</p>
+              </div>
+            </div>
+          </li>
+          <li class="slot">
+            <button type="button" aria-label="MBTI" aria-describedby="tip-mbti">
+              <img src="images/icon-mbti.png" width="44" height="44" alt="">
+            </button>
+            <div class="tooltip" id="tip-mbti" role="tooltip">
+              <strong>MBTI</strong>
+              <div class="tooltip-body">
+                <img src="images/icon-mbti.png" width="44" height="44" alt="">
+                <p>ISTJ</p>
+              </div>
+            </div>
+          </li>
+          <li class="slot">
+            <button type="button" aria-label="신념" aria-describedby="tip-belief">
+              <img src="images/icon-belief.png" width="44" height="44" alt="">
+            </button>
+            <div class="tooltip" id="tip-belief" role="tooltip">
+              <strong>신념</strong>
+              <div class="tooltip-body">
+                <img src="images/icon-belief.png" width="44" height="44" alt="">
+                <p>할 수 있다</p>
+              </div>
+            </div>
+          </li>
+          <li class="slot">
+            <button type="button" aria-label="별명" aria-describedby="tip-nickname">
+              <img src="images/icon-nickname.png" width="44" height="44" alt="">
+            </button>
+            <div class="tooltip" id="tip-nickname" role="tooltip">
+              <strong>별명</strong>
+              <div class="tooltip-body">
+                <img src="images/icon-nickname.png" width="44" height="44" alt="">
+                <p>열정맨</p>
+              </div>
+            </div>
+          </li>
+          <li class="slot" aria-hidden="true"></li>
+          <li class="slot" aria-hidden="true"></li>
+          <li class="slot" aria-hidden="true"></li>
+          <li class="slot" aria-hidden="true"></li>
+          <li class="slot" aria-hidden="true"></li>
+        </ul>
+        <p class="inventory-hint">아이템을 가리키거나 누르면 정보가 보여요.</p>
+      </section>
+
+      <section class="inventory shop">
+        <h2>관심 있는 것</h2>
+        <div class="shop-top">
+          <div class="stall" role="img" aria-label="가판대 계산대에 서서 손을 흔드는 여우 수인 상인">
+            <img id="keeper" class="keeper" src="images/stall-keeper.png" width="104" height="64" alt="">
+            <img src="images/stall-front.png" width="104" height="64" alt="">
+          </div>
+          <p id="shop-message" class="shop-message" role="status">어서 오세요! 손지원의 관심사를 팔고 있어요.</p>
+        </div>
+        <ul class="goods">
+          <li class="goods-item" data-name="공포이야기" data-price="1000">
+            <img class="goods-icon" src="images/icon-ghost.png" width="44" height="44" alt="">
+            <div class="goods-info">
+              <h3>공포이야기</h3>
+              <p class="price">1,000 메소</p>
+            </div>
+            <button type="button" class="buy" aria-label="공포이야기 구매" aria-describedby="goods-ghost">구매</button>
+            <div class="tooltip" id="goods-ghost" role="tooltip">
+              <strong>공포이야기</strong>
+              <div class="tooltip-body">
+                <img src="images/icon-ghost.png" width="44" height="44" alt="">
+                <p>공포라디오 듣기</p>
+              </div>
+            </div>
+          </li>
+          <li class="goods-item" data-name="필기구" data-price="1500">
+            <img class="goods-icon" src="images/icon-pencil.png" width="44" height="44" alt="">
+            <div class="goods-info">
+              <h3>필기구</h3>
+              <p class="price">1,500 메소</p>
+            </div>
+            <button type="button" class="buy" aria-label="필기구 구매" aria-describedby="goods-pencil">구매</button>
+            <div class="tooltip" id="goods-pencil" role="tooltip">
+              <strong>필기구</strong>
+              <div class="tooltip-body">
+                <img src="images/icon-pencil.png" width="44" height="44" alt="">
+                <p>문방구 구경하기</p>
+              </div>
+            </div>
+          </li>
+          <li class="goods-item" data-name="고양이" data-price="3000">
+            <img class="goods-icon" src="images/icon-cat.png" width="44" height="44" alt="">
+            <div class="goods-info">
+              <h3>고양이</h3>
+              <p class="price">3,000 메소</p>
+            </div>
+            <button type="button" class="buy" aria-label="고양이 구매" aria-describedby="goods-cat">구매</button>
+            <div class="tooltip" id="goods-cat" role="tooltip">
+              <strong>고양이</strong>
+              <div class="tooltip-body">
+                <img src="images/icon-cat.png" width="44" height="44" alt="">
+                <p>고양이 영상보기</p>
+              </div>
+            </div>
+          </li>
+          <li class="goods-item" data-name="외국어" data-price="2500">
+            <img class="goods-icon" src="images/icon-language.png" width="44" height="44" alt="">
+            <div class="goods-info">
+              <h3>외국어</h3>
+              <p class="price">2,500 메소</p>
+            </div>
+            <button type="button" class="buy" aria-label="외국어 구매" aria-describedby="goods-language">구매</button>
+            <div class="tooltip" id="goods-language" role="tooltip">
+              <strong>외국어</strong>
+              <div class="tooltip-body">
+                <img src="images/icon-language.png" width="44" height="44" alt="">
+                <p>중국어, 독일어, 아랍어</p>
+              </div>
+            </div>
+          </li>
+          <li class="goods-item" data-name="운동" data-price="2000">
+            <img class="goods-icon" src="images/icon-shoe.png" width="44" height="44" alt="">
+            <div class="goods-info">
+              <h3>운동</h3>
+              <p class="price">2,000 메소</p>
+            </div>
+            <button type="button" class="buy" aria-label="운동 구매" aria-describedby="goods-shoe">구매</button>
+            <div class="tooltip" id="goods-shoe" role="tooltip">
+              <strong>운동</strong>
+              <div class="tooltip-body">
+                <img src="images/icon-shoe.png" width="44" height="44" alt="">
+                <p>홈트하기</p>
+              </div>
+            </div>
+          </li>
+          <li class="goods-item" data-name="와인" data-price="3500">
+            <img class="goods-icon" src="images/icon-wine.png" width="44" height="44" alt="">
+            <div class="goods-info">
+              <h3>와인</h3>
+              <p class="price">3,500 메소</p>
+            </div>
+            <button type="button" class="buy" aria-label="와인 구매" aria-describedby="goods-wine">구매</button>
+            <div class="tooltip" id="goods-wine" role="tooltip">
+              <strong>와인</strong>
+              <div class="tooltip-body">
+                <img src="images/icon-wine.png" width="44" height="44" alt="">
+                <p>향긋한 와인 한 잔</p>
+              </div>
+            </div>
+          </li>
+          <li class="goods-item" data-name="바다" data-price="3000">
+            <img class="goods-icon" src="images/icon-sea.png" width="44" height="44" alt="">
+            <div class="goods-info">
+              <h3>바다</h3>
+              <p class="price">3,000 메소</p>
+            </div>
+            <button type="button" class="buy" aria-label="바다 구매" aria-describedby="goods-sea">구매</button>
+            <div class="tooltip" id="goods-sea" role="tooltip">
+              <strong>바다</strong>
+              <div class="tooltip-body">
+                <img src="images/icon-sea.png" width="44" height="44" alt="">
+                <p>파도 소리가 들리는 푸른 바다</p>
+              </div>
+            </div>
+          </li>
+          <li class="goods-item" data-name="빵" data-price="1500">
+            <img class="goods-icon" src="images/icon-bread.png" width="44" height="44" alt="">
+            <div class="goods-info">
+              <h3>빵</h3>
+              <p class="price">1,500 메소</p>
+            </div>
+            <button type="button" class="buy" aria-label="빵 구매" aria-describedby="goods-bread">구매</button>
+            <div class="tooltip" id="goods-bread" role="tooltip">
+              <strong>빵</strong>
+              <div class="tooltip-body">
+                <img src="images/icon-bread.png" width="44" height="44" alt="">
+                <p>갓 구운 고소한 빵</p>
+              </div>
+            </div>
+          </li>
+        </ul>
+        <div class="bag">
+          <h3>내 가방</h3>
+          <p class="price"><span id="meso">20,000</span> 메소</p>
+          <ul id="bag" class="slots">
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+            <li class="slot"></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <h2 class="hobby-title">취미 <small>과녁을 가리키거나 누르면 그림이 나타나요.</small></h2>
+    <div class="carousel">
+      <button type="button" id="hobby-prev" class="carousel-button prev" aria-label="이전 과녁"></button>
+      <div class="carousel-view">
+        <ul id="hobby-track" class="cards">
+          <li class="card" tabindex="0">
+            <div class="target">
+              <div class="target-front"></div>
+              <div class="target-back">
+                <img src="images/icon-radio.png" width="44" height="44" alt="">
+              </div>
+            </div>
+            <h3>공포라디오 듣기</h3>
+          </li>
+          <li class="card" tabindex="0">
+            <div class="target">
+              <div class="target-front"></div>
+              <div class="target-back">
+                <img src="images/icon-tv.png" width="44" height="44" alt="">
+              </div>
+            </div>
+            <h3>고양이 영상보기</h3>
+          </li>
+          <li class="card" tabindex="0">
+            <div class="target">
+              <div class="target-front"></div>
+              <div class="target-back">
+                <img src="images/icon-book.png" width="44" height="44" alt="">
+              </div>
+            </div>
+            <h3>새로운 외국어 배우기</h3>
+            <p>중국어, 독일어, 아랍어</p>
+          </li>
+          <li class="card" tabindex="0">
+            <div class="target">
+              <div class="target-front"></div>
+              <div class="target-back">
+                <img src="images/icon-shop.png" width="44" height="44" alt="">
+              </div>
+            </div>
+            <h3>문방구 구경하기</h3>
+          </li>
+          <li class="card" tabindex="0">
+            <div class="target">
+              <div class="target-front"></div>
+              <div class="target-back">
+                <img src="images/icon-dumbbell.png" width="44" height="44" alt="">
+              </div>
+            </div>
+            <h3>홈트하기</h3>
+          </li>
+        </ul>
+      </div>
+      <button type="button" id="hobby-next" class="carousel-button next" aria-label="다음 과녁"></button>
+    </div>
+  </main>
+
+  <!-- 처음으로 버튼을 누르면 나오는 장면: 치타를 타고 달려가 간판에 화살을 쏜다 -->
+  <div id="ride" class="hero ride" aria-hidden="true">
+    <div id="actor" class="actor">
+      <div id="cheetah" class="cheetah"></div>
+      <img id="hunter-ride" class="hunter-ride" src="images/hunter-ride.png" width="120" height="84" alt="">
+      <img id="hunter-stand" class="hunter-stand" src="images/hunter-stand.png" width="120" height="84" alt="">
+    </div>
+    <div id="ride-sign" class="sign"><span class="sign-text">처음으로</span></div>
+    <img id="bolt" class="bolt" src="images/bolt.png" width="32" height="10" alt="">
+  </div>
+</body>
+</html>
