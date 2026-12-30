@@ -4,52 +4,380 @@
   padding: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   min-height: 100vh;
-  padding: 40px 20px;
-  background: #f4f6fb;
-  color: #1f2440;
-  font-family: "Malgun Gothic", system-ui, sans-serif;
+  padding: 20px 12px;
+  background: linear-gradient(#7ecbff, #1d6fae 55%, #0b2a52) fixed;
+  color: #3b2a1a;
+  font-family: "Jua", "Malgun Gothic", system-ui, sans-serif;
 }
 
-.profile {
-  max-width: 560px;
+/* 게임 창 */
+.window {
+  max-width: 960px;
   margin: 0 auto;
-  padding: 36px 28px;
-  border-top: 6px solid #e0733a;
-  border-radius: 16px;
-  background: #ffffff;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  padding: 12px;
+  border: 3px solid #33425c;
+  border-radius: 12px;
+  background: #dfe6ee;
+  box-shadow: inset 0 0 0 3px #ffffff, 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.title-bar {
+  margin-bottom: 10px;
+  padding: 6px;
+  border: 2px solid #1d4f8c;
+  border-radius: 8px;
+  background: linear-gradient(#7cc4f5 0 45%, #2f7fc4 55%);
+  color: #ffffff;
+  font-size: 1.3rem;
   text-align: center;
+  text-shadow: 2px 2px 0 #163a66;
 }
 
-h1 {
-  margin-bottom: 8px;
+.screen {
+  position: relative;
 }
 
-dl {
+.frame {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid #1c2431;
+  box-sizing: content-box;
+  margin: 0 -3px;
+}
+
+/* 620 x 350 으로 만든 뒤 화면 크기에 맞춰 확대한다 */
+#stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 620px;
+  height: 350px;
+  overflow: hidden;
+  transform-origin: top left;
+  transition: filter 0.4s;
+}
+
+#stage.fade {
+  filter: brightness(0);
+}
+
+#stage img {
+  display: block;
+}
+
+.outside img {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.outside #sub {
+  top: 50px;
+  left: 70px;
+  width: 340px;
+  animation: sail-in 3.5s ease-out both, float 3s 3.5s ease-in-out infinite;
+}
+
+.inside {
+  display: flex;
+  width: 2480px;
+}
+
+#stage[data-scene="outside"] .inside,
+#stage[data-scene="inside"] .outside {
+  display: none;
+}
+
+#portal {
+  position: absolute;
+  width: 74px;
+  transform: translate(-50%, -94%);
+  animation: appear 0.6s ease-out;
+}
+
+#hero {
+  position: absolute;
+  z-index: 2;
+  width: 90px;
+  transform: translate(-50%, -100%);
+}
+
+#pirate {
+  display: block;
+  width: 90px;
+  height: 108px;
+  overflow: visible;
+  transform-origin: bottom;
+}
+
+.name-tag {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  padding: 1px 10px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #ffffff;
+  font-size: 13px;
+  transform: translateX(-50%);
+}
+
+#up-hint {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  padding: 2px 10px;
+  border: 2px solid #1c2431;
+  border-radius: 8px;
+  background: #fff3c4;
+  font-weight: bold;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* 걷기 동작 */
+#pirate .leg {
+  transform-box: fill-box;
+  transform-origin: top;
+}
+
+#pirate.walking .leg {
+  animation: step 0.3s ease-in-out infinite alternate;
+}
+
+#pirate.walking .right {
+  animation-delay: -0.3s;
+}
+
+.bullet {
+  position: absolute;
+  z-index: 3;
+  width: 18px;
+  height: 10px;
+  margin: -5px 0 0 -9px;
+  border-radius: 5px;
+  background: radial-gradient(#ffffff, #ffd23f 55%, #ff8a1f);
+  box-shadow: 0 0 10px #ffd23f;
+}
+
+/* 미니맵 */
+.minimap {
+  position: absolute;
+  z-index: 4;
+  top: 6px;
+  left: 6px;
+  padding: 4px 8px 6px;
+  border: 2px solid #c9d3e0;
+  border-radius: 6px;
+  background: rgba(20, 30, 50, 0.8);
+  color: #ffffff;
+  font-size: 12px;
+}
+
+.minimap em {
+  color: #ffd23f;
+  font-style: normal;
+}
+
+.minimap div {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  margin-top: 4px;
+}
+
+.minimap i {
+  width: 32px;
+  height: 8px;
+  background: #56647d;
+}
+
+.minimap i.done {
+  background: #ffd23f;
+}
+
+.minimap b {
+  position: absolute;
+  top: -1px;
+  width: 6px;
+  height: 10px;
+  border: 1px solid #000000;
+  background: #ff5a5f;
+  transform: translateX(-50%);
+}
+
+/* 구역 정보 창 */
+#panel {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  right: 10px;
+  width: min(330px, 62%);
+  max-height: calc(100% - 20px);
+  overflow: auto;
+  border: 3px solid #33425c;
+  border-radius: 10px;
+  background: rgba(255, 246, 220, 0.96);
+}
+
+#panel h2 {
+  padding: 4px 10px;
+  background: linear-gradient(#7cc4f5 0 45%, #2f7fc4 55%);
+  color: #ffffff;
+  font-size: 0.95rem;
+}
+
+#panel dl {
   display: grid;
-  grid-template-columns: 120px 1fr;
-  margin-top: 28px;
-  text-align: left;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
 }
 
-dt,
-dd {
-  padding: 12px 8px;
-  border-bottom: 1px solid #e3e6f0;
-  overflow-wrap: anywhere;
-}
-
-dt {
-  color: #e0733a;
+#panel dt {
+  color: #c2410c;
   font-weight: bold;
 }
 
-a {
-  color: #4f5bd5;
+#panel dd {
+  overflow-wrap: anywhere;
 }
 
-.empty {
-  color: #9a9fb5;
+a {
+  color: #1d4ed8;
+}
+
+/* 하단 상태바 */
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+  padding: 8px;
+  border: 3px solid #1c2431;
+  background: linear-gradient(#59657a, #2c3445);
+  color: #ffffff;
+  font-size: 0.8rem;
+}
+
+.level b {
+  color: #ffd23f;
+  font-size: 1.4rem;
+}
+
+.bars {
+  flex: 1;
+  min-width: 130px;
+}
+
+.bar {
+  margin: 2px 0;
+  padding: 1px 6px;
+  border: 1px solid #000000;
+  text-shadow: 1px 1px 0 #000000;
+}
+
+.hp { background: linear-gradient(#ff7b7b, #c62828); }
+.mp { background: linear-gradient(#6fc3ff, #1565c0); }
+.exp { background: linear-gradient(90deg, #c6d92f 75%, #171c26 75%); }
+
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.slots button {
+  min-width: 44px;
+  height: 40px;
+  padding: 0 10px;
+  border: 2px solid #1c2431;
+  border-radius: 6px;
+  background: linear-gradient(#fff3c4, #f3a521);
+  color: #3b2a1a;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+/* NPC 대화창 */
+.dialog {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 8px;
+  border: 3px solid #33425c;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.npc {
+  flex: none;
+  width: 76px;
+  border-radius: 8px;
+  background: #dfe6ee;
+  text-align: center;
+  font-weight: bold;
+}
+
+#portrait {
+  display: block;
+  width: 72px;
+  height: 64px;
+  margin: 0 auto;
+}
+
+.dialog p {
+  line-height: 1.5;
+}
+
+.hint {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+/* 좁은 화면에서는 정보 창을 게임 화면 아래에 둔다 */
+@media (max-width: 620px) {
+  #panel {
+    position: static;
+    width: 100%;
+    max-height: none;
+  }
+}
+
+@keyframes sail-in {
+  from { transform: translateX(600px); }
+  to { transform: translateX(0); }
+}
+
+@keyframes float {
+  50% { transform: translateY(8px); }
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+
+@keyframes step {
+  from { transform: rotate(16deg); }
+  to { transform: rotate(-16deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .outside #sub,
+  #pirate.walking .leg {
+    animation: none;
+  }
 }
