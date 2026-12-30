@@ -7,15 +7,30 @@ const hero = $("#hero");
 const pirate = $("#pirate");
 const portal = $("#portal");
 const talk = $("#talk");
-const panel = $("#panel");
+const dialog = $("#dialog");
 const zones = [...document.querySelectorAll("[data-zone]")];
-const dots = [...document.querySelectorAll(".minimap i")];
+const dots = [...document.querySelectorAll(".map-body i")];
 
-// 장면별 설정: 너비, 바닥 높이, 포탈 위치
+// 선내의 방: 이미지마다 너비와 바닥 높이가 다르다
+let edge = 0;
+const rooms = [...document.querySelectorAll(".room")].map((element) => {
+  const room = { left: edge, width: parseFloat(element.style.width), floor: Number(element.dataset.floor) };
+  edge += room.width;
+  return room;
+});
+
+function roomAt(position) {
+  const index = rooms.findIndex((room) => position < room.left + room.width);
+  return index < 0 ? rooms.length - 1 : index;
+}
+
+// 장면별 설정: 너비, 포탈 위치, 시작 위치
 const scenes = {
-  outside: { width: VIEW, floor: 290, portal: 430, start: 120 },
-  inside: { width: VIEW * 4, floor: 312, portal: 70, start: 150 },
+  outside: { width: VIEW, portal: 250, start: 80 },
+  inside: { width: edge, portal: 70, start: 160 },
 };
+
+const floorAt = (position) => (scene === "inside" ? rooms[roomAt(position)].floor : 308);
 
 let scene = "outside";
 let x = scenes.outside.start;
@@ -40,8 +55,11 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
+// 대화창을 열고 대사를 보여 준다 (아래 상태바의 채팅에도 남긴다)
 function say(text) {
   talk.textContent = text;
+  $("#chat").textContent = text;
+  dialog.hidden = false;
 }
 
 // ----- 노틸러스호 도착 -----
@@ -81,29 +99,43 @@ function enterPortal() {
 
 // ----- 구역에 가면 정보 보이기 -----
 function updateZone() {
-  const next = scene === "inside" ? zones.findIndex((_, i) => Math.abs(x - (i * VIEW + 310)) < 140) : -1;
+  const next = scene === "inside" ? rooms.findIndex((room) => Math.abs(x - (room.left + room.width / 2)) < 140) : -1;
   if (next === zone) return;
   zone = next;
 
-  if (zone >= 0 && !found.has(zone)) {
-    found.add(zone);
-    dots[zone].classList.add("done");
-    $("#count").textContent = found.size;
-    say(found.size === zones.length ? "퀘스트 완료! 내 모든 정보를 찾았어. 반가워!" : zones[zone].dataset.line);
+  if (zone >= 0) {
+    if (!found.has(zone)) {
+      found.add(zone);
+      dots[zone].classList.add("done");
+      $("#count").textContent = found.size;
+    }
+    say(found.size === zones.length ? `퀘스트 완료! ${zones[zone].dataset.line}` : zones[zone].dataset.line);
   }
-  renderPanel();
+  renderZones();
 }
 
-function renderPanel() {
+function renderZones() {
   zones.forEach((section, i) => (section.hidden = !(showAll || i === zone)));
-  panel.hidden = !(showAll || zone >= 0);
 }
 
 $("#all").addEventListener("click", (event) => {
   showAll = !showAll;
   event.currentTarget.textContent = showAll ? "정보 닫기" : "전체 정보";
-  renderPanel();
+  renderZones();
+  dialog.hidden = !showAll && zone < 0;
 });
+
+// ----- 대화창 버튼 -----
+const lines = [
+  "내 이름은 김규리, 별명은 귤이야. 노틸러스호의 팀장을 맡고 있어.",
+  "← → 로 걸어가면 구역마다 내 정보를 볼 수 있어.",
+  "내 신념은 하나야. 쪽팔리게는 살지 말자!",
+  "스쿠버다이빙을 좋아해. 언젠가 같이 바닷속을 모험하자!",
+];
+let line = 0;
+
+$("#next").addEventListener("click", () => say(lines[line++ % lines.length]));
+$("#close").addEventListener("click", () => (dialog.hidden = true));
 
 // ----- 행동 -----
 function jump() {
@@ -116,7 +148,7 @@ function shoot() {
   lastShot = now;
 
   const startX = x - camera + facing * 40;
-  const startY = scenes[scene].floor - height - (held.down ? 17 : 29);
+  const startY = floorAt(x) - height - (held.down ? 17 : 29);
   const bullet = document.createElement("span");
   bullet.className = "bullet";
   bullet.style.left = `${startX}px`;
@@ -131,7 +163,7 @@ function shoot() {
 function tick(now) {
   const delta = Math.min((now - last) / 1000, 0.05);
   last = now;
-  const { width, floor } = scenes[scene];
+  const { width } = scenes[scene];
 
   const prone = held.down && height === 0; // 엎드리면 걷지 않는다
   const direction = prone ? 0 : held.right - held.left;
@@ -143,6 +175,7 @@ function tick(now) {
   height = Math.max(0, height + speed * delta);
   speed = height > 0 ? speed - 720 * delta : 0;
 
+  const floor = floorAt(x);
   camera = Math.min(width - VIEW, Math.max(0, x - VIEW / 2));
   $("#world").style.transform = `translateX(${-camera}px)`;
   hero.style.left = `${x - camera}px`;
@@ -152,9 +185,13 @@ function tick(now) {
 
   portal.hidden = !arrived;
   portal.style.left = `${scenes[scene].portal - camera}px`;
-  portal.style.top = `${floor}px`;
+  portal.style.top = `${floorAt(scenes[scene].portal)}px`;
   $("#up-hint").hidden = !nearPortal();
-  $(".minimap b").style.left = `${(x / width) * 100}%`;
+  const here = roomAt(x);
+  $("#map-name").textContent = scene === "inside" ? `노틸러스호 : ${["조종실", "객실 복도", "화물칸", "식당"][here]}` : "해적 섬";
+  // 미니맵은 방마다 같은 칸 너비를 쓴다
+  const progress = scene === "inside" ? (here + (x - rooms[here].left) / rooms[here].width) / rooms.length : x / width;
+  $(".map-body b").style.left = `${progress * 100}%`;
 
   updateZone();
   requestAnimationFrame(tick);

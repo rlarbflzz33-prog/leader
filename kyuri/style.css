@@ -10,33 +10,25 @@
 
 body {
   min-height: 100vh;
-  padding: 20px 12px;
-  background: linear-gradient(#7ecbff, #1d6fae 55%, #0b2a52) fixed;
-  color: #3b2a1a;
-  font-family: "Jua", "Malgun Gothic", system-ui, sans-serif;
+  padding: 16px 8px;
+  background: #0b1420;
+  color: #333333;
+  font-family: "Dotum", "Malgun Gothic", system-ui, sans-serif;
 }
 
 /* 게임 창 */
-.window {
+.client {
   max-width: 960px;
   margin: 0 auto;
-  padding: 12px;
-  border: 3px solid #33425c;
-  border-radius: 12px;
-  background: #dfe6ee;
-  box-shadow: inset 0 0 0 3px #ffffff, 0 8px 20px rgba(0, 0, 0, 0.3);
+  border: 2px solid #8f9bab;
+  background: #1c222b;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
 }
 
-.title-bar {
-  margin-bottom: 10px;
-  padding: 6px;
-  border: 2px solid #1d4f8c;
-  border-radius: 8px;
-  background: linear-gradient(#7cc4f5 0 45%, #2f7fc4 55%);
-  color: #ffffff;
-  font-size: 1.3rem;
-  text-align: center;
-  text-shadow: 2px 2px 0 #163a66;
+.client-title {
+  padding: 4px 10px;
+  background: linear-gradient(#f4f6f9, #b9c2ce);
+  font-size: 0.9rem;
 }
 
 .screen {
@@ -46,9 +38,6 @@ body {
 .frame {
   position: relative;
   overflow: hidden;
-  border: 3px solid #1c2431;
-  box-sizing: content-box;
-  margin: 0 -3px;
 }
 
 /* 620 x 350 으로 만든 뒤 화면 크기에 맞춰 확대한다 */
@@ -71,22 +60,38 @@ body {
   display: block;
 }
 
-.outside img {
+.outside .island {
   position: absolute;
   top: 0;
   left: 0;
+  height: 350px;
 }
 
+/* 사진에서 잠수함 모양만 오려낸다 */
 .outside #sub {
-  top: 50px;
-  left: 70px;
+  position: absolute;
+  top: 125px;
+  right: 0;
   width: 340px;
+  clip-path: polygon(6% 45%, 9% 33%, 14% 26%, 23% 20%, 33% 19%, 48% 21%, 62% 24%, 74% 27%, 75% 7%, 81% 2%, 89% 8%, 89% 24%, 100% 23%, 100% 78%, 78% 82%, 48% 80%, 23% 77%, 11% 70%, 6% 58%);
   animation: sail-in 3.5s ease-out both, float 3s 3.5s ease-in-out infinite;
 }
 
 .inside {
   display: flex;
-  width: 2480px;
+}
+
+.room {
+  position: relative;
+  flex: none;
+  height: 350px;
+  overflow: hidden;
+}
+
+.room img {
+  position: absolute;
+  left: 0;
+  width: 100%;
 }
 
 #stage[data-scene="outside"] .inside,
@@ -104,28 +109,38 @@ body {
 #hero {
   position: absolute;
   z-index: 2;
-  width: 90px;
+  width: 84px;
   transform: translate(-50%, -100%);
 }
 
 #pirate {
   display: block;
-  width: 90px;
-  height: 108px;
-  overflow: visible;
+  width: 84px;
+  height: 93px;
   transform-origin: bottom;
 }
 
-.name-tag {
+/* 걸을 때 위아래로 통통 튄다 */
+#pirate.walking {
+  animation: walk 0.18s ease-in-out infinite alternate;
+}
+
+.name-tag,
+.guild {
   position: absolute;
   top: 100%;
   left: 50%;
-  padding: 1px 10px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.7);
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.75);
   color: #ffffff;
-  font-size: 13px;
+  font-size: 11px;
+  white-space: nowrap;
   transform: translateX(-50%);
+}
+
+.guild {
+  margin-top: 16px;
 }
 
 #up-hint {
@@ -139,20 +154,6 @@ body {
   font-weight: bold;
   white-space: nowrap;
   transform: translateX(-50%);
-}
-
-/* 걷기 동작 */
-#pirate .leg {
-  transform-box: fill-box;
-  transform-origin: top;
-}
-
-#pirate.walking .leg {
-  animation: step 0.3s ease-in-out infinite alternate;
-}
-
-#pirate.walking .right {
-  animation-delay: -0.3s;
 }
 
 .bullet {
@@ -170,83 +171,143 @@ body {
 .minimap {
   position: absolute;
   z-index: 4;
-  top: 6px;
-  left: 6px;
-  padding: 4px 8px 6px;
-  border: 2px solid #c9d3e0;
-  border-radius: 6px;
-  background: rgba(20, 30, 50, 0.8);
+  top: 4px;
+  left: 4px;
+  padding: 3px;
+  border: 1px solid #000000;
+  border-radius: 5px;
+  background: rgba(200, 208, 218, 0.92);
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.map-name {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.world {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: #e88a12;
   color: #ffffff;
-  font-size: 12px;
+  font-size: 9px;
 }
 
-.minimap em {
-  color: #ffd23f;
-  font-style: normal;
-}
-
-.minimap div {
+.map-body {
   position: relative;
   display: flex;
   gap: 2px;
-  margin-top: 4px;
+  margin: 3px 0;
+  padding: 10px 4px 4px;
+  background: #27313f;
 }
 
-.minimap i {
-  width: 32px;
-  height: 8px;
-  background: #56647d;
+.map-body i {
+  width: 30px;
+  height: 6px;
+  background: #7d8798;
 }
 
-.minimap i.done {
-  background: #ffd23f;
+.map-body i.done {
+  background: #8fd14f;
 }
 
-.minimap b {
+.map-body b {
   position: absolute;
-  top: -1px;
+  bottom: 9px;
   width: 6px;
-  height: 10px;
+  height: 6px;
   border: 1px solid #000000;
-  background: #ff5a5f;
+  border-radius: 50%;
+  background: #ffe14d;
   transform: translateX(-50%);
 }
 
-/* 구역 정보 창 */
-#panel {
+.quest em {
+  color: #c2410c;
+  font-style: normal;
+}
+
+/* NPC 대화창 */
+#dialog {
   position: absolute;
   z-index: 5;
-  top: 10px;
-  right: 10px;
-  width: min(330px, 62%);
-  max-height: calc(100% - 20px);
-  overflow: auto;
-  border: 3px solid #33425c;
-  border-radius: 10px;
-  background: rgba(255, 246, 220, 0.96);
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  width: min(500px, 70%);
+  max-height: calc(100% - 16px);
+  padding: 6px;
+  border: 1px solid #1d6f9c;
+  border-radius: 8px;
+  background: linear-gradient(#5cc4ea, #2b94c6);
 }
 
-#panel h2 {
-  padding: 4px 10px;
-  background: linear-gradient(#7cc4f5 0 45%, #2f7fc4 55%);
+.dialog-main {
+  display: flex;
+  gap: 6px;
+  min-height: 0;
+  padding: 6px;
+  border-radius: 6px;
+  background: #eeeeee;
+}
+
+.npc {
+  flex: none;
+  align-self: center;
+  width: 84px;
+  text-align: center;
+}
+
+.npc img {
+  display: block;
+  width: 72px;
+  margin: 0 auto;
+}
+
+.npc span {
+  display: block;
+  border-radius: 3px;
+  background: linear-gradient(#a9a9a9, #777777);
   color: #ffffff;
-  font-size: 0.95rem;
+  font-size: 0.8rem;
+  font-weight: bold;
 }
 
-#panel dl {
+.speech {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid #cccccc;
+  border-radius: 5px;
+  background: #ffffff;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.speech h2 {
+  margin-top: 6px;
+  color: #1d4ed8;
+  font-size: 0.85rem;
+}
+
+.speech dl {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 4px 10px;
-  padding: 8px 10px;
-  font-size: 0.9rem;
+  gap: 0 10px;
 }
 
-#panel dt {
+.speech dt {
   color: #c2410c;
   font-weight: bold;
 }
 
-#panel dd {
+.speech dd {
   overflow-wrap: anywhere;
 }
 
@@ -254,103 +315,121 @@ a {
   color: #1d4ed8;
 }
 
-/* 하단 상태바 */
-.hud {
+.dialog-buttons {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 3px;
-  padding: 8px;
-  border: 3px solid #1c2431;
-  background: linear-gradient(#59657a, #2c3445);
-  color: #ffffff;
-  font-size: 0.8rem;
+  justify-content: space-between;
+  padding-top: 5px;
 }
 
-.level b {
-  color: #ffd23f;
-  font-size: 1.4rem;
-}
-
-.bars {
-  flex: 1;
-  min-width: 130px;
-}
-
-.bar {
-  margin: 2px 0;
-  padding: 1px 6px;
-  border: 1px solid #000000;
-  text-shadow: 1px 1px 0 #000000;
-}
-
-.hp { background: linear-gradient(#ff7b7b, #c62828); }
-.mp { background: linear-gradient(#6fc3ff, #1565c0); }
-.exp { background: linear-gradient(90deg, #c6d92f 75%, #171c26 75%); }
-
-.slots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.slots button {
-  min-width: 44px;
-  height: 40px;
-  padding: 0 10px;
-  border: 2px solid #1c2431;
-  border-radius: 6px;
-  background: linear-gradient(#fff3c4, #f3a521);
-  color: #3b2a1a;
+button {
   font: inherit;
   font-weight: bold;
   cursor: pointer;
   user-select: none;
-  touch-action: none;
 }
 
-/* NPC 대화창 */
-.dialog {
+.dialog-buttons button,
+.menu,
+.pad button {
+  padding: 3px 12px;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  border-radius: 5px;
+  color: #ffffff;
+  font-size: 0.8rem;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+.green { background: linear-gradient(#b5e84a, #6aa81a); }
+.orange { background: linear-gradient(#ffd45c, #e59310); }
+.red { background: linear-gradient(#f2666b, #b51f2a); }
+.blue { background: linear-gradient(#57b7f0, #1668ad); }
+
+/* 하단 상태바 */
+.status {
+  padding: 4px;
+  border-top: 2px solid #c9d0da;
+  background: linear-gradient(#6b737f, #2a3039);
+  color: #ffffff;
+  font-size: 0.75rem;
+}
+
+.chat {
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  overflow: hidden;
+  background: #d7dbe2;
+  color: #222222;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.status-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-  padding: 8px;
-  border: 3px solid #33425c;
-  border-radius: 10px;
-  background: #ffffff;
+  gap: 6px;
 }
 
-.npc {
-  flex: none;
-  width: 76px;
-  border-radius: 8px;
-  background: #dfe6ee;
-  text-align: center;
+.level {
+  padding: 2px 8px;
+  background: #1a1f27;
   font-weight: bold;
 }
 
-#portrait {
+.level b {
+  color: #ffa21f;
+  font-size: 1.3rem;
+  letter-spacing: 2px;
+}
+
+.job {
+  min-width: 50px;
+}
+
+.gauge {
+  flex: 1;
+  min-width: 110px;
+  font-weight: bold;
+}
+
+.gauge i {
   display: block;
-  width: 72px;
-  height: 64px;
-  margin: 0 auto;
+  height: 11px;
+  border: 2px solid #e4e8ee;
+  border-radius: 3px;
 }
 
-.dialog p {
-  line-height: 1.5;
+.hp { background: linear-gradient(#ff5a5a, #c00000); }
+.mp { background: linear-gradient(#37b6ff, #005fd0); }
+.exp { background: linear-gradient(90deg, #d7e326 75%, #555c66 75%); }
+
+.menu {
+  height: 34px;
 }
 
-.hint {
-  margin-top: 8px;
-  text-align: center;
-  font-size: 0.85rem;
+.pad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
 }
 
-/* 좁은 화면에서는 정보 창을 게임 화면 아래에 둔다 */
+.pad button {
+  min-width: 48px;
+  height: 30px;
+  background: linear-gradient(#8a93a1, #49515e);
+  touch-action: none;
+}
+
+.pad span {
+  margin-left: auto;
+  color: #cfd6e0;
+}
+
+/* 좁은 화면에서는 대화창을 게임 화면 아래에 둔다 */
 @media (max-width: 620px) {
-  #panel {
+  #dialog {
     position: static;
     width: 100%;
     max-height: none;
@@ -370,14 +449,14 @@ a {
   from { opacity: 0; }
 }
 
-@keyframes step {
-  from { transform: rotate(16deg); }
-  to { transform: rotate(-16deg); }
+@keyframes walk {
+  from { translate: 0 0; rotate: -3deg; }
+  to { translate: 0 -5px; rotate: 3deg; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .outside #sub,
-  #pirate.walking .leg {
+  #pirate.walking {
     animation: none;
   }
 }

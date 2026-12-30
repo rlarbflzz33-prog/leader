@@ -8,111 +8,97 @@
   <script src="script.js" defer></script>
 </head>
 <body>
-  <main class="window">
-    <h1 class="title-bar">나는 팀장입니다</h1>
+  <main class="client">
+    <h1 class="client-title">나는 팀장입니다</h1>
 
     <div class="screen">
       <div class="frame">
         <div id="stage" data-scene="outside">
           <div class="outside">
-            <img src="images/sea.svg" alt="바닷가">
-            <img id="sub" src="images/sub.svg" alt="들어오는 노틸러스호">
-            <img src="images/pier.svg" alt="돼지가 있는 선착장">
+            <img class="island" src="images/island.jpeg" alt="해적 섬">
+            <img id="sub" src="images/nautilus.jpeg" alt="들어오는 노틸러스호">
           </div>
           <div class="inside" id="world">
-          <img src="images/cabin.svg" alt="조종실">
-          <img src="images/captain.svg" alt="선장실">
-          <img src="images/library.svg" alt="서재">
-          <img src="images/dive.svg" alt="다이빙실">
+            <div class="room" data-floor="317" style="width: 769px">
+              <img src="images/bridge.gif" alt="조종실" style="height: 350px; top: 0px">
+            </div>
+            <div class="room" data-floor="271" style="width: 761px">
+              <img src="images/corridor.jpeg" alt="객실 복도" style="height: 427px; top: -41px">
+            </div>
+            <div class="room" data-floor="298" style="width: 486px">
+              <img src="images/cargo.jpeg" alt="화물칸" style="height: 350px; top: 0px">
+            </div>
+            <div class="room" data-floor="303" style="width: 583px">
+              <img src="images/dining.webp" alt="식당" style="height: 438px; top: -29px">
+            </div>
           </div>
           <img id="portal" src="images/portal.svg" alt="포탈" hidden>
           <div id="hero">
             <span id="up-hint" hidden>↑ 포탈</span>
-            <svg id="pirate" viewBox="0 0 200 240" aria-hidden="true">
-          <defs><linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4552f"/><stop offset="1" stop-color="#7d2c1c"/></linearGradient><linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0393f"/><stop offset="1" stop-color="#8f1620"/></linearGradient><linearGradient id="hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2444a"/><stop offset="1" stop-color="#97131f"/></linearGradient><linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe8cf"/><stop offset="1" stop-color="#ffd2ae"/></linearGradient></defs>
-          <g stroke="#3a1a14" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
-            <path fill="url(#hair)" d="M50 84C30 120 44 150 30 176q-6 14-20 18 24 12 40-6 4 16-6 26 30 0 36-34h44q2 30 30 36-8-12-4-24 14 16 36 8-16-6-20-20-10-26 2-56-6-40-20-50z"/>
-            <g class="leg left"><path fill="#3b3340" d="M76 188h20v24H76z"/><path fill="#6b3d23" d="M74 206h24v26H66q-6-14 8-18z"/><path fill="#ffc83d" d="M73 205h26v8H73z"/></g>
-            <g class="leg right"><path fill="#3b3340" d="M104 188h20v24h-20z"/><path fill="#6b3d23" d="M102 206h24q14 4 14 26h-38z"/><path fill="#ffc83d" d="M101 205h26v8h-26z"/></g>
-            <path fill="url(#coat)" d="M72 146h56q12 30 22 56-18 8-34 0l-4-18h-24l-4 18q-16 8-34 0 10-26 22-56z"/>
-            <path fill="#fff6e4" d="M86 147h28l-4 20-10 8-10-8z"/>
-            <path fill="#2b2430" d="M88 172h24v24H88z"/>
-            <path fill="#ffc83d" stroke-width="2.5" d="M84 148l-6 20 12 4-2 24h6l2-28-6-4 4-16zM116 148l6 20-12 4 2 24h-6l-2-28 6-4-4-16z"/>
-            <path fill="#4a2a18" d="M76 180h48v11H76z"/><path fill="#ffd75e" d="M92 178h16v15H92z"/>
-            <path fill="url(#coat)" d="M74 148q-22 8-24 34l16 4q4-16 16-22z"/><path fill="#ffc83d" d="M48 178l20 4-3 10-20-4z"/><circle cx="55" cy="196" r="9" fill="url(#skin)"/>
-            <path fill="url(#coat)" d="M124 148q22 4 30 24l-14 9q-8-12-22-15z"/><path fill="#ffc83d" d="M142 163l14 12-9 9-13-12z"/>
-            <path fill="#8b5a2e" d="M148 174l14-4 4 18-11 4z"/><path fill="#aeb9c4" d="M150 166h36v12h-36z"/><path fill="#ffc83d" d="M180 164h9v16h-9z"/><circle cx="153" cy="181" r="9" fill="url(#skin)"/>
-            <g id="pirate-head">
-              <path fill="url(#skin)" d="M52 92q0-38 48-38t48 38q4 56-48 58-52-2-48-58z"/>
-              <path fill="url(#hair)" d="M50 108q-6-46 24-56 34-14 62 6 20 16 14 52-6 24 2 40-20-6-18-34-2-18-10-30-10 14-34 14 6-6 6-12-14 16-34 14 0 22 6 42-22-8-18-36z"/>
-              <ellipse cx="80" cy="112" rx="10.5" ry="14" fill="#3a1f16"/><ellipse cx="80" cy="116" rx="7.5" ry="9" fill="#b4472f"/><circle cx="80" cy="114" r="4.5" fill="#2a120c"/><circle cx="76.5" cy="106" r="4.2" fill="#fff"/><circle cx="84" cy="120" r="2" fill="#fff"/><path d="M67 101q13-11 27-1" fill="none" stroke="#3a1f16" stroke-width="5" stroke-linecap="round"/><ellipse cx="121" cy="112" rx="10.5" ry="14" fill="#3a1f16"/><ellipse cx="121" cy="116" rx="7.5" ry="9" fill="#b4472f"/><circle cx="121" cy="114" r="4.5" fill="#2a120c"/><circle cx="117.5" cy="106" r="4.2" fill="#fff"/><circle cx="125" cy="120" r="2" fill="#fff"/><path d="M108 101q13-11 27-1" fill="none" stroke="#3a1f16" stroke-width="5" stroke-linecap="round"/>
-              <g stroke="none" fill="#ff8f8f" opacity=".55"><ellipse cx="66" cy="129" rx="9" ry="5"/><ellipse cx="136" cy="129" rx="9" ry="5"/></g>
-              <path fill="#c4463f" stroke-width="2.5" d="M91 133q10 3 20-3-4 15-20 3z"/>
-              <path fill="#fdfaf2" d="M134 44q20-44 56-38-4 8-14 10 10 2 12 8-10 2-18 0 6 6 4 12-22-4-34 20z"/>
-              <path fill="url(#hat)" d="M58 62Q52 18 100 14t46 48z"/>
-              <path fill="url(#hat)" d="M18 46q22 24 40 14 42-22 84 0 20 10 40-16 8 40-26 46-56-20-112 2Q14 90 18 46z"/>
-              <path fill="none" stroke="#ffc83d" stroke-width="6" d="M24 58q4 26 22 28 54-22 108-2 20-2 24-28"/>
-              <g stroke-width="2.5" fill="#fff"><path d="M84 46l32 18M116 46L84 64" stroke="#fff" stroke-width="5"/><circle cx="100" cy="43" r="14"/><path d="M92 50h16v11H92z"/></g>
-              <g stroke="none" fill="#5a0e16"><circle cx="95" cy="43" r="3.8"/><circle cx="106" cy="43" r="3.8"/></g>
-              <path fill="none" stroke="#fff" stroke-width="5" opacity=".4" d="M68 40q6-16 22-19"/>
-            </g>
-          </g>
-        </svg>
+            <img id="pirate" src="images/character.png" alt="해적 캐릭터">
             <span class="name-tag">귤</span>
+            <span class="guild">☠ 팀장</span>
           </div>
           <div class="minimap">
-            <span class="place">노틸러스호 · 정보 <em id="count">0</em>/4</span>
-            <div><i></i><i></i><i></i><i></i><b></b></div>
+            <div class="map-name"><span id="map-name">해적 섬</span><b class="world">WORLD</b></div>
+            <div class="map-body"><i></i><i></i><i></i><i></i><b></b></div>
+            <span class="quest">정보 수집 <em id="count">0</em>/4</span>
           </div>
         </div>
       </div>
 
-      <div id="panel" hidden>
+      <div id="dialog" role="dialog" aria-label="대화">
+        <div class="dialog-main">
+          <div class="npc">
+            <img src="images/character.png" alt="">
+            <span>김규리</span>
+          </div>
+          <div class="speech">
+            <p id="talk" aria-live="polite">어서 와! 지금 노틸러스호가 들어오고 있어.</p>
         <section data-zone data-line="첫 번째 구역 발견! 내 기본 정보야." hidden>
           <h2>조종실 · 캐릭터</h2>
           <dl><dt>이름</dt><dd>김규리</dd><dt>별명</dt><dd>귤</dd><dt>생년월일</dt><dd>2001.06.22</dd><dt>직업</dt><dd>해적 (팀장)</dd></dl>
         </section>
-        <section data-zone data-line="선장실에는 내 신념이 걸려 있어." hidden>
-          <h2>선장실 · 마음가짐</h2>
+        <section data-zone data-line="객실 복도에서는 내 마음가짐을 들려줄게." hidden>
+          <h2>객실 복도 · 마음가짐</h2>
           <dl><dt>신념</dt><dd>쪽팔리게는 살지 말자</dd><dt>MBTI</dt><dd>INTP</dd></dl>
         </section>
-        <section data-zone data-line="서재에서는 내 전공을 볼 수 있어." hidden>
-          <h2>서재 · 배움</h2>
+        <section data-zone data-line="화물칸에는 내 전공 자료를 실어 뒀어." hidden>
+          <h2>화물칸 · 배움</h2>
           <dl><dt>전공</dt><dd>경찰학</dd><dt>이메일</dt><dd><a href="mailto:rlarbflzz33@gmail.com">rlarbflzz33@gmail.com</a></dd></dl>
         </section>
-        <section data-zone data-line="바다를 좋아해! 같이 다이빙할래?" hidden>
-          <h2>다이빙실 · 좋아하는 것</h2>
+        <section data-zone data-line="식당에서 밥 먹으며 좋아하는 것 얘기하자!" hidden>
+          <h2>식당 · 좋아하는 것</h2>
           <dl><dt>관심 있는 것</dt><dd>스쿠버다이빙, 해리포터</dd><dt>취미</dt><dd>스쿠버다이빙, 드라마 보기</dd></dl>
         </section>
+          </div>
+        </div>
+        <div class="dialog-buttons">
+          <button type="button" id="close" class="green">대화 그만하기</button>
+          <button type="button" id="next" class="orange">다음</button>
+        </div>
       </div>
     </div>
 
-    <div class="hud">
-      <span class="level">LV. <b>25</b></span>
-      <span>해적<br>귤</span>
-      <div class="bars">
-        <div class="bar hp">HP 2001 / 2001</div>
-        <div class="bar mp">MP 622 / 622</div>
-        <div class="bar exp">EXP 75%</div>
+    <div class="status">
+      <p class="chat">귤 : <span id="chat">반가워!</span></p>
+      <div class="status-row">
+        <span class="level">LV. <b>25</b></span>
+        <span class="job">해적<br>귤</span>
+        <div class="gauge"><span>HP [2001/2001]</span><i class="hp"></i></div>
+        <div class="gauge"><span>MP [622/622]</span><i class="mp"></i></div>
+        <div class="gauge"><span>EXP. 7500[75.00%]</span><i class="exp"></i></div>
+        <button type="button" id="all" class="menu red">전체 정보</button>
+        <button type="button" id="attack" class="menu blue">공격</button>
+        <button type="button" id="jump" class="menu blue">점프</button>
       </div>
-      <div class="slots">
+      <div class="pad">
         <button type="button" data-move="left" aria-label="왼쪽으로 이동">◀</button>
-        <button type="button" data-move="right" aria-label="오른쪽으로 이동">▶</button>
         <button type="button" id="up">↑ 포탈</button>
-        <button type="button" id="jump">점프</button>
-        <button type="button" id="attack">공격</button>
-        <button type="button" id="all">전체 정보</button>
+        <button type="button" data-move="right" aria-label="오른쪽으로 이동">▶</button>
+        <span>← → 이동 · ↑ 포탈 · Alt 점프 · Ctrl 공격 · ↓ 엎드리기</span>
       </div>
     </div>
-
-    <div class="dialog">
-      <div class="npc">
-        <svg id="portrait" viewBox="10 0 180 158" aria-hidden="true"><use href="#pirate-head" stroke="#3a1a14" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
-        <span>김규리</span>
-      </div>
-      <p id="talk" aria-live="polite">어서 와! 지금 노틸러스호가 들어오고 있어.</p>
-    </div>
-    <p class="hint">← → 이동 · ↑ 포탈 · Alt 점프 · Ctrl 공격 · ↓ 엎드리기</p>
   </main>
 </body>
 </html>
