@@ -97,3 +97,15 @@ html:has(dialog[open]) { overflow: hidden; } /* 팝업이 떠 있는 동안 뒤 
 /* 버튼 24x24 도트 안에 주사위 18x21, 바닥 그림자 24x7을 겹친다 */
 #teamDiceShadow { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(100% * 7 / 24); image-rendering: pixelated; }
 #teamDice { position: absolute; left: 12.5%; top: 0; width: 75%; height: 87.5%; transform-origin: bottom; image-rendering: pixelated; }
+
+/* 배경음악: 소리만 쓰고 플레이어는 보이지 않게 한다 */
+#main-bgm {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 200px;
+  height: 200px;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
