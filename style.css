@@ -1,0 +1,118 @@
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --text: #1f2440;
+  --muted: #5d647f;
+  --accent: #4f5bd5;
+  --leader: #e0733a;
+}
+
+body.dark {
+  --bg: #14172a;
+  --card: #222742;
+  --text: #eef0fa;
+  --muted: #a9afc9;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  padding: 72px 20px 40px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Malgun Gothic", system-ui, sans-serif;
+  text-align: center;
+  transition: background 0.3s, color 0.3s;
+}
+
+header {
+  margin-bottom: 40px;
+}
+
+h1 {
+  margin: 8px 0;
+  font-size: 2.4rem;
+}
+
+.greeting {
+  color: var(--accent);
+  font-weight: bold;
+}
+
+.subtitle {
+  color: var(--muted);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 20px;
+  max-width: 880px;
+  margin: 0 auto;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 28px 16px;
+  border-radius: 16px;
+  background: var(--card);
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover,
+.card:focus-visible {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.16);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 1.8rem;
+  font-weight: bold;
+}
+
+.leader .avatar {
+  background: var(--leader);
+}
+
+.role {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.name {
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.theme-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
