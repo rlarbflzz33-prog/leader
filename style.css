@@ -84,7 +84,9 @@ html:has(dialog[open]) { overflow: hidden; } /* 팝업이 떠 있는 동안 뒤 
 /* 위치와 크기는 script.js가 간판 안쪽에 맞춰 넣는다 */
 .sign { position: absolute; display: flex; flex-direction: column; align-items: center; padding: calc(var(--scene-width) * 0.01); text-align: center; color: #4d2812; font-family: 'Maplestory', 'Malgun Gothic', sans-serif; font-weight: 700; }
 .sign p { margin: 0; font-size: calc(var(--scene-width) * 0.015); line-height: 1.5; }
-.sign .name { font-size: calc(var(--scene-width) * 0.03); line-height: 1.3; }
+.sign .name { font-size: calc(var(--scene-width) * 0.03); line-height: 1.15; }
+.sign #memberIntro { align-self: stretch; margin-top: calc(var(--scene-width) * 0.006); padding-top: calc(var(--scene-width) * 0.005); border-top: 2px dashed #bd7d31; font-size: calc(var(--scene-width) * 0.0105); line-height: 1.35; word-break: keep-all; }
+.sign .name + p { line-height: 1.2; }
 /* 좁은 화면은 오른쪽에 주사위 자리를 비운다 */
 [data-layout="narrow"] .sign { padding: 0 calc(var(--scene-width) * 0.06) 0 0; }
 [data-layout="narrow"] .sign .name { font-size: calc(var(--scene-width) * 0.024); }
@@ -97,6 +99,13 @@ html:has(dialog[open]) { overflow: hidden; } /* 팝업이 떠 있는 동안 뒤 
 /* 버튼 24x24 도트 안에 주사위 18x21, 바닥 그림자 24x7을 겹친다 */
 #teamDiceShadow { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(100% * 7 / 24); image-rendering: pixelated; }
 #teamDice { position: absolute; left: 12.5%; top: 0; width: 75%; height: 87.5%; transform-origin: bottom; image-rendering: pixelated; }
+
+/* 공통의 관심사 목록 */
+#interests h2 { text-align: center; }
+.interest-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.interest-list li { display: flex; flex-direction: column; align-items: center; padding: 16px 10px; border: 3px solid #4d2812; background: #faeccb; color: #4d2812; text-align: center; word-break: keep-all; }
+.pixel-icon { width: 64px; height: 56px; margin-bottom: 10px; }
+.interest-list strong { display: block; margin-bottom: 6px; font-size: 1.15em; }
 
 /* 배경음악: 소리만 쓰고 플레이어는 보이지 않게 한다 */
 #main-bgm {

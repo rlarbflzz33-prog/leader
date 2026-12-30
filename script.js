@@ -9,13 +9,13 @@
 //   setupHeader()                      히어로 아래에서 헤더를 보이고 현재 화면을 표시
 
 // 팀원 목록. 이 순서대로 주사위 1, 2, 3, 4에 해당한다(최대 6명).
-// 캐릭터는 임시로 만든 더미다. job: mage | warrior | archer | thief
+// 캐릭터는 임시로 만든 더미다. job: mage | warrior | pirate | archer | thief
 // intro는 팀원 소개 팝업에 나오는 글, page는 개인 홈페이지 주소다.
 const TEAM = [
-  { name: '김규리', role: '팀장', job: 'warrior', hair: '#2b2a33 #4d4b5c', cloth: '#9c2a2a #d24a3c', intro: '소개 내용이 들어갈 자리입니다.', page: 'kyuri/insa.html' },
-  { name: '이호준', role: '팀원', job: 'mage',    hair: '#5b3a24 #8a5a34', cloth: '#2f3f92 #4c62c9', intro: '소개 내용이 들어갈 자리입니다.', page: 'hojun/insa.html' },
-  { name: '손지원', role: '팀원', job: 'archer',  hair: '#a8641c #dc9a3a', cloth: '#2c7336 #4fa84a', intro: '소개 내용이 들어갈 자리입니다.', page: 'daldal/insa.html' },
-  { name: 'PYO',    role: '팀원', job: 'thief',   hair: '#4a3a6b #75609e', cloth: '#3a3d4c #626779', intro: '소개 내용이 들어갈 자리입니다.', page: 'PYO/insa/insa.html' },
+  { name: '김규리', role: '팀장', job: 'pirate', hair: '#2b2a33 #4d4b5c', cloth: '#9c2a2a #d24a3c', intro: '직업은 해적! 노틸러스호를 이끄는 이 팀의 선장입니다.', page: 'kyuri/insa.html' },
+  { name: '이호준', role: '팀원', job: 'mage',    hair: '#5b3a24 #8a5a34', cloth: '#2f3f92 #4c62c9', intro: '직업은 마법사! 이 팀의 아이디어를 마법처럼 만들어 냅니다.', page: 'hojun/insa.html' },
+  { name: '손지원', role: '팀원', job: 'archer',  hair: '#a8641c #dc9a3a', cloth: '#2c7336 #4fa84a', intro: '직업은 궁수! 치타를 타고 목표를 향해 질주합니다.', page: 'daldal/insa.html' },
+  { name: 'PYO',    role: '팀원', job: 'thief',   hair: '#4a3a6b #75609e', cloth: '#3a3d4c #626779', intro: '직업은 도적! 조용히 다가와 멋진 결과물을 훔쳐 옵니다.', page: 'PYO/insa/insa.html' },
 ];
 
 // 캐릭터 선택 화면 아래에 이어지는 여백의 길이(화면 수). 배경의 나무도 이만큼 아래로 길어진다.
@@ -568,6 +568,19 @@ function drawCharacter(sprite, { job, hair, cloth }) {
     rect(10, 11, 20, 2, GOLD); ellipse(CX - 0.5, 14, 15, 2.4, x => x > 24 ? clothDark : clothLight);
   }
   if (job === 'warrior') { rect(8, 14, 24, 3, '#d24a3c'); rect(8, 16, 24, 1, '#9c2a2a'); rect(18, 13, 4, 5, GOLD); rect(4, 15, 4, 2, '#d24a3c'); rect(3, 17, 3, 4, '#9c2a2a'); }
+  if (job === 'pirate') {
+    // 검은 삼각 모자: 둥근 윗부분, 양끝이 들린 챙, 금색 테
+    const HAT = '#2b2833', HAT_LIGHT = '#48434f', BONE = '#f4f1e6';
+    ellipse(CX - 0.5, 13, 11, 8, (x, y) => y <= 14 && (x < 14 && y < 11 ? HAT_LIGHT : HAT));
+    rect(5, 14, 29, 3, HAT); rect(3, 12, 4, 3, HAT); rect(32, 12, 4, 3, HAT); rect(2, 10, 3, 3, HAT); rect(34, 10, 3, 3, HAT);
+    rect(6, 16, 27, 1, GOLD);
+    // 해골 표시와 엇갈린 뼈
+    rect(17, 7, 5, 4, BONE); rect(18, 11, 3, 2, BONE); px(18, 9, HAT); px(20, 9, HAT); px(19, 11, HAT);
+    for (const [x, y] of [[15, 11], [16, 12], [22, 12], [23, 11], [15, 14], [16, 13], [22, 13], [23, 14]]) px(x, y, BONE);
+    // 허리춤의 총: 나무 손잡이, 쇠 총신, 금색 방아쇠
+    rect(6, 42, 8, 2, STEEL); rect(5, 42, 1, 2, '#6b7688'); rect(8, 44, 5, 1, '#8e9bb0');
+    rect(12, 40, 4, 3, WOOD); rect(14, 43, 3, 3, WOOD); px(12, 45, GOLD);
+  }
   if (job === 'archer') {
     ellipse(CX - 0.5, 12, 13, 8, (x, y) => y <= 13 && (x > 24 ? clothDark : clothLight)); rect(5, 13, 28, 2, clothDark);
     for (let i = 0; i < 9; i++) rect(27 + Math.floor(i / 2), 11 - i, 3, 1, i > 5 ? '#ffffff' : '#f0c777');
@@ -589,11 +602,42 @@ function drawCharacter(sprite, { job, hair, cloth }) {
   for (const [key, c] of cells) { const [x, y] = key.split(',').map(Number); ctx.fillStyle = c; ctx.fillRect(x, y + 1, 1, 1); }
 }
 
+// 주사위 효과음: 음원 파일 없이 짧은 소음으로 나무가 부딪치는 소리를 만든다
+let diceAudio;
+function playDiceSound() {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  diceAudio ||= new Audio();
+  diceAudio.resume();
+
+  // 0.05초짜리 잦아드는 소음 한 조각
+  const length = Math.floor(diceAudio.sampleRate * 0.05);
+  const buffer = diceAudio.createBuffer(1, length, diceAudio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 4;
+
+  // [시점(초), 높낮이(Hz), 크기]: 구르는 동안 달그락, 마지막에 바닥에 툭툭
+  [[0, 2200, 0.5], [0.07, 2800, 0.4], [0.14, 1900, 0.5], [0.22, 2600, 0.35], [0.31, 2100, 0.4],
+   [0.48, 900, 1], [0.6, 1300, 0.6], [0.74, 800, 0.45]].forEach(([at, pitch, volume]) => {
+    const source = diceAudio.createBufferSource();
+    const filter = diceAudio.createBiquadFilter();
+    const gain = diceAudio.createGain();
+    source.buffer = buffer;
+    filter.type = 'bandpass';
+    filter.frequency.value = pitch;
+    filter.Q.value = 4;
+    gain.gain.value = volume * 2;
+    source.connect(filter).connect(gain).connect(diceAudio.destination);
+    source.start(diceAudio.currentTime + at);
+  });
+}
+
 // 주사위를 굴리면 버섯 아래 캐릭터와 간판 내용이 다음 팀원으로 바뀐다.
 function setupTeamIntro(team) {
   const sprite = document.getElementById('memberSprite');
   const nameText = document.getElementById('memberName');
   const roleText = document.getElementById('memberRole');
+  const introText = document.getElementById('memberIntro');
   const button = document.getElementById('teamRollBtn');
   const dice = createPixelDice(document.getElementById('teamDice'), document.getElementById('teamDiceShadow'));
   const IDLE_TIME = 6000;     // 이 시간(ms) 동안 누르지 않으면 주사위가 통통 뛴다
@@ -615,6 +659,7 @@ function setupTeamIntro(team) {
     sprite.setAttribute('aria-label', `${member.name} 캐릭터`);
     nameText.textContent = member.name;
     roleText.textContent = member.role;
+    introText.textContent = member.intro;
   }
 
   showMember();
@@ -623,12 +668,42 @@ function setupTeamIntro(team) {
     button.disabled = true;
     clearTimeout(idleTimer);
     current = (current + 1) % team.length;
+    playDiceSound();
     await dice.roll(current + 1);
     showMember();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
       sprite.animate([{ opacity: 0, translate: '0 -12%', filter: 'brightness(3)' }, { opacity: 1, translate: '0 0', filter: 'none' }], { duration: 350, easing: 'ease-out' });
     button.disabled = false;
     waitForClick();
+  });
+}
+
+// 팀원 소개 효과음: 나무끼리 한 번 부딪치는 "딱" 소리
+let cardAudio;
+function playCardSound() {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  cardAudio ||= new Audio();
+  cardAudio.resume();
+
+  // 0.09초 동안 빠르게 잦아드는 소음을 두 높낮이로 걸러, 두드리는 소리와 몸통 울림을 만든다
+  const length = Math.floor(cardAudio.sampleRate * 0.09);
+  const buffer = cardAudio.createBuffer(1, length, cardAudio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 5;
+
+  // [높낮이(Hz), 울림, 크기]
+  [[800, 12, 4], [2100, 8, 1.5]].forEach(([pitch, q, volume]) => {
+    const source = cardAudio.createBufferSource();
+    const filter = cardAudio.createBiquadFilter();
+    const gain = cardAudio.createGain();
+    source.buffer = buffer;
+    filter.type = 'bandpass';
+    filter.frequency.value = pitch;
+    filter.Q.value = q;
+    gain.gain.value = volume;
+    source.connect(filter).connect(gain).connect(cardAudio.destination);
+    source.start();
   });
 }
 
@@ -653,6 +728,7 @@ function setupMemberList(team) {
     document.getElementById('modalName').textContent = member.name;
     document.getElementById('modalRole').textContent = member.role;
     document.getElementById('modalIntro').textContent = member.intro;
+    playCardSound();
     modal.showModal();
   }
 
