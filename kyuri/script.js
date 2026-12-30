@@ -32,10 +32,11 @@ const scenes = {
   inside: { width: edge, start: 140 },
 };
 
-// 방마다 왼쪽은 이전 방(첫 방은 갑판 밖), 오른쪽은 다음 방(마지막 방은 첫 방)으로 가는 포탈
+// 방마다 왼쪽은 이전 방(첫 방은 갑판 밖), 오른쪽은 다음 방으로 가는 포탈. 마지막 방에는 오른쪽 포탈이 없다
 const PORTAL_INSET = 70;
 const leftPortal = (i) => rooms[i].left + PORTAL_INSET;
 const rightPortal = (i) => rooms[i].left + rooms[i].width - PORTAL_INSET;
+const hasNext = (i) => i < rooms.length - 1;
 
 const floorAt = (position) => (scene === "inside" ? rooms[roomAt(position)].floor : 305);
 
@@ -75,7 +76,16 @@ window.addEventListener("resize", resize);
 resize();
 
 // 대화창을 열고 대사를 보여 준다 (아래 상태바의 채팅에도 남긴다)
+// 대화창의 화자를 정한다. NPC가 말할 때는 가운데에 띄우고 "다음" 버튼을 숨긴다
+function speaker(name, face, isNpc) {
+  $("#npc-name").textContent = name;
+  $("#npc-face").src = face;
+  dialog.classList.toggle("center", isNpc);
+  $("#next").hidden = isNpc;
+}
+
 function say(text) {
+  speaker("김규리", "images/character2.png", false);
   talk.textContent = text;
   $("#chat").textContent = text;
   dialog.hidden = false;
@@ -109,8 +119,8 @@ function nearPortal() {
       ? { scene: "outside", x: scenes.outside.portal - 90 }
       : { scene: "inside", x: rightPortal(here - 1) - PORTAL_INSET };
   }
-  if (near(rightPortal(here))) {
-    return { scene: "inside", x: leftPortal((here + 1) % rooms.length) + PORTAL_INSET };
+  if (hasNext(here) && near(rightPortal(here))) {
+    return { scene: "inside", x: leftPortal(here + 1) + PORTAL_INSET };
   }
   return null;
 }
@@ -125,40 +135,83 @@ function enterPortal() {
     stage.dataset.scene = scene;
     x = target.x;
     velocity = 0;
+    dialog.hidden = true;
     if (changedScene) {
       facing = 1;
-      say(
-        scene === "inside"
-          ? "여기가 내 페이지야! 방 가운데로 가면 정보가 보이고, 양끝 포탈로 다른 방에 갈 수 있어."
-          : "갑판 밖이야. 배 옆의 빛기둥에서 ↑ 키를 누르면 다시 승선할 수 있어."
-      );
-      if (scene === "outside") dialog.hidden = true;
-    } else {
-      dialog.hidden = true;
+      if (scene === "outside") $("#chat").textContent = "갑판 밖이야. 배 옆의 빛기둥에서 ↑ 키를 누르면 다시 승선할 수 있어.";
     }
     stage.classList.remove("fade");
   }, 400);
 }
 
-// ----- 구역에 가면 정보 보이기 -----
+// ----- NPC에게 말 걸기: 화면 가운데에 대화창이 뜬다 -----
+const npcs = [
+  {
+    element: $(".wizard"),
+    room: 1,
+    name: "견습 마법사",
+    face: "images/wizard.svg",
+    line: "안녕! 귤이 좋아하는 영화는 해리포터래. 최애 기숙사는 후플푸프! 성실함과 의리를 소중히 여기는 점이 마음에 든대.",
+  },
+  {
+    element: $(".chef"),
+    room: 3,
+    name: "판다 요리사",
+    face: "images/chef-face.png",
+    line: "어서 와! 귤이 가장 좋아하는 건 스쿠버다이빙이래. 일본에서 스노클링 가이드를 했고, 스쿠버다이빙 강사래.",
+  },
+];
+let talking = null; // 지금 말하고 있는 NPC
+let talkedAt = 0; // 말을 건 때의 내 위치
+
+const npcX = (npc) => rooms[npc.room].left + npc.element.offsetLeft + npc.element.offsetWidth / 2;
+
+function talkTo(npc) {
+  talking = npc;
+  talkedAt = x;
+  collect(npc.room);
+  speaker(npc.name, npc.face, true);
+  talk.textContent = npc.line;
+  zones.forEach((section) => (section.hidden = true));
+  dialog.hidden = false;
+}
+
+function endTalk() {
+  talking = null;
+  dialog.hidden = true;
+}
+
+npcs.forEach((npc) => npc.element.addEventListener("click", () => talkTo(npc)));
+
+// NPC가 있는 방은 자동으로 대화창을 띄우지 않는다
+const hasNpc = (i) => npcs.some((npc) => npc.room === i);
+
+function collect(i) {
+  if (found.has(i)) return;
+  found.add(i);
+  dots[i].classList.add("done");
+  $("#count").textContent = found.size;
+}
+
 function updateZone() {
-  const next = scene === "inside" ? rooms.findIndex((room) => Math.abs(x - (room.left + room.width / 2)) < 140) : -1;
+  const next = scene === "inside" ? roomAt(x) : -1;
   if (next === zone) return;
   zone = next;
 
-  if (zone >= 0) {
-    if (!found.has(zone)) {
-      found.add(zone);
-      dots[zone].classList.add("done");
-      $("#count").textContent = found.size;
-    }
+  if (zone < 0) {
+    dialog.hidden = true;
+  } else if (hasNpc(zone)) {
+    dialog.hidden = true;
+    $("#chat").textContent = zones[zone].dataset.line;
+  } else {
+    collect(zone);
     say(found.size === zones.length ? `퀘스트 완료! ${zones[zone].dataset.line}` : zones[zone].dataset.line);
   }
   renderZones();
 }
 
 function renderZones() {
-  zones.forEach((section, i) => (section.hidden = !(showAll || i === zone)));
+  zones.forEach((section, i) => (section.hidden = !(showAll || (i === zone && !hasNpc(i)))));
 }
 
 $("#all").addEventListener("click", (event) => {
@@ -172,13 +225,15 @@ $("#all").addEventListener("click", (event) => {
 const lines = [
   "내 이름은 김규리, 별명은 귤이야. 노틸러스호의 팀장을 맡고 있어.",
   "방 끝의 포탈에서 ↑ 를 누르면 다른 방으로 갈 수 있어.",
-  "내 신념은 하나야. 쪽팔리게는 살지 말자!",
   "스쿠버다이빙을 좋아해. 언젠가 같이 바닷속을 모험하자!",
 ];
 let line = 0;
 
 $("#next").addEventListener("click", () => say(lines[line++ % lines.length]));
-$("#close").addEventListener("click", () => (dialog.hidden = true));
+$("#close").addEventListener("click", () => {
+  talking = null;
+  dialog.hidden = true;
+});
 
 // ----- 행동 -----
 function jump() {
@@ -253,10 +308,12 @@ function tick(now) {
 
   // 바깥의 포탈은 #beam 이므로 선내에서만 그린다
   [[portal, leftPortal(here)], [nextPortal, rightPortal(here)]].forEach(([element, position]) => {
-    element.hidden = scene !== "inside";
+    element.hidden = scene !== "inside" || (element === nextPortal && !hasNext(here));
     element.style.left = `${position - camera}px`;
     element.style.top = `${rooms[here].floor}px`;
   });
+  // 말을 건 자리에서 멀리 걸어가거나 방을 옮기면 대화창을 닫는다
+  if (talking && (roomAt(x) !== talking.room || Math.abs(x - talkedAt) > 90)) endTalk();
   $("#up-hint").hidden = !nearPortal();
   $("#map-name").textContent = scene === "inside" ? `${["조종실", "객실 복도", "화물칸", "식당"][here]}` : "노틸러스 선착장";
   // 미니맵은 방마다 같은 칸 너비를 쓴다
@@ -264,6 +321,7 @@ function tick(now) {
   $(".map-body > b").style.left = `${(scene === "inside" ? onMap(x) : x / VIEW) * 100}%`;
   miniPortals[0].style.left = `${onMap(leftPortal(here)) * 100}%`;
   miniPortals[1].style.left = `${onMap(rightPortal(here)) * 100}%`;
+  miniPortals[1].hidden = !hasNext(here);
 
   updateZone();
   requestAnimationFrame(tick);

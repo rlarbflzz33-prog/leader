@@ -143,9 +143,10 @@ body {
 #portal,
 #portal-next {
   position: absolute;
-  width: 74px;
-  transform: translate(-50%, -94%);
-  animation: appear 0.6s ease-out;
+  width: 72px;
+  height: 137px; /* 첫 화면의 빛기둥(#beam)과 같은 크기 */
+  transform: translate(-50%, -97%);
+  animation: shimmer 0.9s ease-in-out infinite alternate;
 }
 
 #hero {
@@ -161,6 +162,30 @@ body {
   height: 64px;
   margin: 0 auto;
   transform-origin: bottom;
+}
+
+.wizard {
+  position: absolute;
+  left: 215px;
+  top: 207px; /* 발이 객실 복도 바닥(271px)에 닿는다 */
+  width: 51px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  background: url("images/wizard.svg") center / contain no-repeat;
+  cursor: pointer;
+}
+
+.chef {
+  position: absolute;
+  left: 450px;
+  top: 215px;
+  width: 72px;
+  height: 90px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
 .name-tag,
@@ -181,17 +206,45 @@ body {
   margin-top: 16px;
 }
 
+/* 게임의 방향키 안내: 흰 키 위의 파란 화살표와 "포탈" 글자 */
 #up-hint {
   position: absolute;
   bottom: 100%;
   left: 50%;
-  padding: 2px 10px;
-  border: 2px solid #1c2431;
-  border-radius: 8px;
-  background: #fff3c4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  animation: key-press 0.6s ease-in-out infinite alternate;
+}
+
+#up-hint[hidden] {
+  display: none;
+}
+
+#up-hint svg {
+  width: 30px;
+  height: 30px;
+  padding: 3px;
+  border: 2px solid #8fa6c4;
+  border-bottom-width: 4px;
+  border-radius: 7px;
+  background: linear-gradient(#ffffff, #dfe9f5);
+  box-shadow: 0 0 6px #ffef9a;
+  fill: #1f6fe0;
+}
+
+#up-hint span {
+  margin-top: -2px;
+  color: #2f86f0;
+  font-size: 14px;
   font-weight: bold;
   white-space: nowrap;
-  transform: translateX(-50%);
+  text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff, 0 0 5px #ffef9a;
+}
+
+@keyframes key-press {
+  to { margin-bottom: 4px; }
 }
 
 .bullet {
@@ -340,7 +393,7 @@ body {
 .map-inside i:nth-child(1) { background-image: url("images/bridge.gif"); }
 .map-inside i:nth-child(2) { background-image: url("images/corridor.jpeg"); }
 .map-inside i:nth-child(3) { background-image: url("images/cargo.jpeg"); }
-.map-inside i:nth-child(4) { background-image: url("images/dining.webp"); }
+.map-inside i:nth-child(4) { background-image: url("images/dining-clean.png"); }
 
 .map-inside i.done {
   border-bottom-color: #8fd14f;
@@ -396,6 +449,14 @@ body {
   padding: 6px;
   border-radius: 6px;
   background: #eeeeee;
+}
+
+/* 캐릭터에게 말을 걸었을 때는 화면 가운데에 띄운다 */
+#dialog.center {
+  top: 50%;
+  right: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .npc {
@@ -571,7 +632,9 @@ button {
 
 /* 좁은 화면에서는 대화창을 게임 화면 아래에 둔다 */
 @media (max-width: 620px) {
-  #dialog {
+  #dialog,
+  #dialog.center {
+    transform: none;
     position: static;
     width: 100%;
     max-height: none;
@@ -589,13 +652,11 @@ button {
   50% { transform: translateY(8px); }
 }
 
-@keyframes appear {
-  from { opacity: 0; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .outside #sub,
-  #beam {
+  #beam,
+  #portal,
+  #portal-next {
     animation: none;
   }
 }
