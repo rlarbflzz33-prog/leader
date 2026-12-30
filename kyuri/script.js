@@ -182,6 +182,9 @@ function endTalk() {
 }
 
 npcs.forEach((npc) => npc.element.addEventListener("click", () => talkTo(npc)));
+// 머리 위의 전구를 눌러도 같은 내용이 나온다
+$(".bulb-wizard").addEventListener("click", () => talkTo(npcs[0]));
+$(".bulb-chef").addEventListener("click", () => talkTo(npcs[1]));
 
 // NPC가 있는 방은 자동으로 대화창을 띄우지 않는다
 const hasNpc = (i) => npcs.some((npc) => npc.room === i);
