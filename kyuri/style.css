@@ -1,0 +1,662 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  min-height: 100vh;
+  padding: 16px 8px;
+  background: #0b1420;
+  color: #333333;
+  font-family: "Dotum", "Malgun Gothic", system-ui, sans-serif;
+}
+
+/* 게임 창 */
+.client {
+  max-width: 960px;
+  margin: 0 auto;
+  border: 2px solid #8f9bab;
+  background: #1c222b;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.client-title {
+  padding: 4px 10px;
+  background: linear-gradient(#f4f6f9, #b9c2ce);
+  font-size: 0.9rem;
+}
+
+.screen {
+  position: relative;
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+}
+
+/* 620 x 350 으로 만든 뒤 화면 크기에 맞춰 확대한다 */
+#stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 620px;
+  height: 350px;
+  overflow: hidden;
+  transform-origin: top left;
+  transition: filter 0.4s;
+}
+
+#stage.fade {
+  filter: brightness(0);
+}
+
+#stage img {
+  display: block;
+}
+
+.outside .island {
+  position: absolute;
+  top: -24px; /* 오른쪽 끝의 잘린 고래가 화면 밖으로 나가도록 키운다 */
+  left: 0;
+  height: 374px;
+}
+
+/* 오른쪽에 크게 세우고, 아랫부분은 바닷물(.waves)에 잠기게 한다 */
+.outside #sub {
+  position: absolute;
+  top: 128px;
+  left: 240px;
+  width: 364px;
+  animation: sail-in 4s cubic-bezier(0.3, 0.55, 0.3, 1) both, float 3s 4s ease-in-out infinite;
+}
+
+/* 배경 그림의 바다 부분을 같은 위치에 한 번 더 겹쳐, 배가 그 물에 잠기게 한다 */
+.outside .waves {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 318px;
+  bottom: 0;
+  /* .island 와 같은 크기(높이 374px)와 위치(top -24px) */
+  background: url("images/island.jpeg") no-repeat 0 -342px / auto 374px;
+  opacity: 0.82; /* 물속의 배가 살짝 비친다 */
+  -webkit-mask-image: linear-gradient(transparent, #000 5px);
+  mask-image: linear-gradient(transparent, #000 5px);
+}
+
+/* 노틸러스호 옆 해치에서 솟는 빛기둥 포탈 */
+#beam {
+  position: absolute;
+  left: 415px;
+  top: 171px;
+  width: 72px;
+  height: 137px; /* beam.png(76 x 144) 비율 */
+  background: url("images/beam.png") center / 100% 100% no-repeat;
+  /* 배와 함께 둥실거리고, 빛이 은은하게 깜박인다 */
+  animation: float 3s ease-in-out infinite, shimmer 0.9s ease-in-out infinite alternate;
+}
+
+#beam[hidden] {
+  display: none;
+}
+
+@keyframes shimmer {
+  from { opacity: 0.9; }
+}
+
+.inside {
+  display: flex;
+}
+
+.room {
+  position: relative;
+  flex: none;
+  height: 350px;
+  overflow: hidden;
+}
+
+.room img {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+
+/* bridge.gif 속 원래 선장을 덮는 조각 (원본 좌표 539,281 / 74x87) */
+.room img.patch {
+  left: 377.7px;
+  top: 197.5px;
+  width: 51.9px;
+  height: 61.2px;
+}
+
+#stage[data-scene="outside"] .inside,
+#stage[data-scene="inside"] .outside {
+  display: none;
+}
+
+#portal,
+#portal-next {
+  position: absolute;
+  width: 72px;
+  height: 137px; /* 첫 화면의 빛기둥(#beam)과 같은 크기 */
+  transform: translate(-50%, -97%);
+  animation: shimmer 0.9s ease-in-out infinite alternate;
+}
+
+#hero {
+  position: absolute;
+  z-index: 2;
+  width: 84px;
+  transform: translate(-50%, -100%);
+}
+
+#pirate {
+  display: block;
+  width: 52px; /* 캐릭터3 비율(203 x 248) */
+  height: 64px;
+  margin: 0 auto;
+  transform-origin: bottom;
+}
+
+.wizard {
+  position: absolute;
+  left: 215px;
+  top: 207px; /* 발이 객실 복도 바닥(271px)에 닿는다 */
+  width: 51px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  background: url("images/wizard.svg") center / contain no-repeat;
+  cursor: pointer;
+}
+
+.chef {
+  position: absolute;
+  left: 450px;
+  top: 215px;
+  width: 72px;
+  height: 90px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.name-tag,
+.guild {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #ffffff;
+  font-size: 11px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.guild {
+  margin-top: 16px;
+}
+
+/* 게임의 방향키 안내: 흰 키 위의 파란 화살표와 "포탈" 글자 */
+#up-hint {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  animation: key-press 0.6s ease-in-out infinite alternate;
+}
+
+#up-hint[hidden] {
+  display: none;
+}
+
+#up-hint svg {
+  width: 30px;
+  height: 30px;
+  padding: 3px;
+  border: 2px solid #8fa6c4;
+  border-bottom-width: 4px;
+  border-radius: 7px;
+  background: linear-gradient(#ffffff, #dfe9f5);
+  box-shadow: 0 0 6px #ffef9a;
+  fill: #1f6fe0;
+}
+
+#up-hint span {
+  margin-top: -2px;
+  color: #2f86f0;
+  font-size: 14px;
+  font-weight: bold;
+  white-space: nowrap;
+  text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff, 0 0 5px #ffef9a;
+}
+
+@keyframes key-press {
+  to { margin-bottom: 4px; }
+}
+
+.bullet {
+  position: absolute;
+  z-index: 3;
+  width: 18px;
+  height: 10px;
+  margin: -5px 0 0 -9px;
+  border-radius: 5px;
+  background: radial-gradient(#ffffff, #ffd23f 55%, #ff8a1f);
+  box-shadow: 0 0 10px #ffd23f;
+}
+
+/* 미니맵 */
+.minimap {
+  position: absolute;
+  z-index: 4;
+  top: 4px;
+  left: 4px;
+  width: 188px;
+  padding: 2px 4px 3px;
+  border: 1px solid #e6eef8;
+  border-radius: 6px;
+  outline: 1px solid #000;
+  background: rgba(24, 34, 52, 0.93);
+  color: #fff;
+  font-size: 10px;
+}
+
+.map-title {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.map-title span {
+  margin-right: auto;
+  color: #ffe14d;
+  font-size: 8px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+.map-title b {
+  width: 10px;
+  border-radius: 2px;
+  background: linear-gradient(#b9e25a, #6f9d1f);
+  font-size: 8px;
+  line-height: 10px;
+  text-align: center;
+}
+
+.map-title b.wide {
+  width: auto;
+  padding: 0 3px;
+  background: linear-gradient(#7fc8f2, #2a73b8);
+}
+
+.map-info {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin: 2px 0;
+  font-weight: bold;
+  line-height: 1.25;
+}
+
+.map-info div span {
+  display: block;
+}
+
+/* 배의 해골 부분을 지역 아이콘으로 쓴다 */
+.map-icon {
+  width: 25px;
+  height: 25px;
+  border: 1px solid #fff;
+  border-radius: 3px;
+  background: #3fa9f5 url("images/ship.png") -4px -27px / 150px auto no-repeat;
+}
+
+/* 지형 축소판 */
+.map-body {
+  position: relative;
+  height: 76px;
+  overflow: hidden;
+  border: 1px solid #5b6b85;
+  background: #0d1420;
+}
+
+.map-outside,
+.map-inside {
+  position: absolute;
+  inset: 0;
+}
+
+.map-outside {
+  background: #10a0fd url("images/island.jpeg") left bottom / 217px auto no-repeat;
+}
+
+.mini-ship {
+  position: absolute;
+  left: 72px;
+  top: 8px;
+  width: 109px;
+  height: 88px;
+  background: url("images/ship.png") 0 0 / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent 70%);
+  mask-image: linear-gradient(#000 62%, transparent 70%);
+}
+
+/* 미니맵의 파란 점은 포탈 */
+.mini-portal {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #2f8cff;
+  transform: translateX(-50%);
+}
+
+.map-outside .mini-portal {
+  left: 135px;
+  bottom: 13px;
+}
+
+.map-inside {
+  display: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+}
+
+#stage[data-scene="inside"] .map-inside {
+  display: grid;
+}
+
+#stage[data-scene="inside"] .map-outside {
+  display: none;
+}
+
+.map-inside i {
+  border-bottom: 4px solid #7d8798;
+  background: center / cover no-repeat;
+}
+
+.map-inside i:nth-child(1) { background-image: url("images/bridge.gif"); }
+.map-inside i:nth-child(2) { background-image: url("images/corridor.jpeg"); }
+.map-inside i:nth-child(3) { background-image: url("images/cargo.jpeg"); }
+.map-inside i:nth-child(4) { background-image: url("images/dining-clean.png"); }
+
+.map-inside i.done {
+  border-bottom-color: #8fd14f;
+}
+
+.map-inside .mini-portal {
+  bottom: 13px;
+}
+
+/* 노란 점은 내 위치 */
+.map-body > b {
+  position: absolute;
+  bottom: 13px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #000;
+  border-radius: 50%;
+  background: #ffe14d;
+  transform: translateX(-50%);
+}
+
+.quest {
+  display: block;
+  margin-top: 2px;
+  font-weight: bold;
+}
+
+.quest em {
+  color: #ffb347;
+  font-style: normal;
+}
+
+/* NPC 대화창 */
+#dialog {
+  position: absolute;
+  z-index: 5;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  width: min(500px, 70%);
+  max-height: calc(100% - 16px);
+  padding: 6px;
+  border: 1px solid #1d6f9c;
+  border-radius: 8px;
+  background: linear-gradient(#5cc4ea, #2b94c6);
+}
+
+.dialog-main {
+  display: flex;
+  gap: 6px;
+  min-height: 0;
+  padding: 6px;
+  border-radius: 6px;
+  background: #eeeeee;
+}
+
+/* 캐릭터에게 말을 걸었을 때는 화면 가운데에 띄운다 */
+#dialog.center {
+  top: 50%;
+  right: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.npc {
+  flex: none;
+  align-self: center;
+  width: 84px;
+  text-align: center;
+}
+
+.npc img {
+  display: block;
+  width: 72px;
+  margin: 0 auto;
+}
+
+.npc span {
+  display: block;
+  border-radius: 3px;
+  background: linear-gradient(#a9a9a9, #777777);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.speech {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid #cccccc;
+  border-radius: 5px;
+  background: #ffffff;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.speech h2 {
+  margin-top: 6px;
+  color: #1d4ed8;
+  font-size: 0.85rem;
+}
+
+.speech dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 10px;
+}
+
+.speech dt {
+  color: #c2410c;
+  font-weight: bold;
+}
+
+.speech dd {
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: #1d4ed8;
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 5px;
+}
+
+button {
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dialog-buttons button,
+.menu,
+.pad button {
+  padding: 3px 12px;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  border-radius: 5px;
+  color: #ffffff;
+  font-size: 0.8rem;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+.green { background: linear-gradient(#b5e84a, #6aa81a); }
+.orange { background: linear-gradient(#ffd45c, #e59310); }
+.red { background: linear-gradient(#f2666b, #b51f2a); }
+.blue { background: linear-gradient(#57b7f0, #1668ad); }
+
+/* 하단 상태바 */
+.status {
+  padding: 4px;
+  border-top: 2px solid #c9d0da;
+  background: linear-gradient(#6b737f, #2a3039);
+  color: #ffffff;
+  font-size: 0.75rem;
+}
+
+.chat {
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  overflow: hidden;
+  background: #d7dbe2;
+  color: #222222;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.level {
+  padding: 2px 8px;
+  background: #1a1f27;
+  font-weight: bold;
+}
+
+.level b {
+  color: #ffa21f;
+  font-size: 1.3rem;
+  letter-spacing: 2px;
+}
+
+.job {
+  min-width: 50px;
+}
+
+.gauge {
+  flex: 1;
+  min-width: 110px;
+  font-weight: bold;
+}
+
+.gauge i {
+  display: block;
+  height: 11px;
+  border: 2px solid #e4e8ee;
+  border-radius: 3px;
+}
+
+.hp { background: linear-gradient(#ff5a5a, #c00000); }
+.mp { background: linear-gradient(#37b6ff, #005fd0); }
+.exp { background: linear-gradient(90deg, #d7e326 75%, #555c66 75%); }
+
+.menu {
+  height: 34px;
+}
+
+.pad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.pad button {
+  min-width: 48px;
+  height: 30px;
+  background: linear-gradient(#8a93a1, #49515e);
+  touch-action: none;
+}
+
+.pad span {
+  margin-left: auto;
+  color: #cfd6e0;
+}
+
+/* 좁은 화면에서는 대화창을 게임 화면 아래에 둔다 */
+@media (max-width: 620px) {
+  #dialog,
+  #dialog.center {
+    transform: none;
+    position: static;
+    width: 100%;
+    max-height: none;
+  }
+}
+
+/* 수평선 멀리에서 작게 나타나 앞으로 다가오며 커진다 */
+@keyframes sail-in {
+  0% { transform: translate(150px, 30px) scale(0.06); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+
+@keyframes float {
+  50% { transform: translateY(8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .outside #sub,
+  #beam,
+  #portal,
+  #portal-next {
+    animation: none;
+  }
+}

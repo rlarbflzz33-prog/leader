@@ -3,10 +3,45 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>나는 팀원입니다</title>
+  <title>초보 마케터 손지원입니다.</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2/dist/galmuri.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-  <h1>나는 팀원입니다</h1>
-  <p>반갑습니다. 손지원입니다.</p>
+  <main class="hero">
+    <div class="hero-text">
+      <h1>초보 마케터 <span>손지원입니다.</span></h1>
+      <p>와일드헌터처럼 두려움 없이 달려 나갈 수 있다고 믿으며, 하나씩 도전하는 중이에요.</p>
+    </div>
+
+    <div class="actor" role="img" aria-label="톱니 석궁을 든 와일드헌터 도트 캐릭터">
+      <img class="hunter-stand" src="images/hunter-stand.png" width="120" height="84" alt="">
+    </div>
+
+    <a id="sign" class="sign" href="about.html">
+      <span class="sign-text">자기소개</span>
+      <span class="sign-hint" aria-hidden="true">클릭!</span>
+    </a>
+  </main>
+
+  <!-- 간판을 누르면 나오는 스킬 장면 -->
+  <div id="skill" class="skill" aria-hidden="true">
+    <div class="skill-scene">
+      <div class="skill-bg"></div>
+      <div class="skill-ground"></div>
+      <div class="skill-lines"></div>
+      <div class="skill-actor">
+        <div class="skill-cheetah"></div>
+        <img src="images/hunter-ride.png" width="120" height="84" alt="">
+        <div class="skill-beam"></div>
+        <img class="skill-gear" src="images/skill-gear.png" width="96" height="96" alt="">
+        <img class="skill-gear small" src="images/skill-gear.png" width="96" height="96" alt="">
+      </div>
+      <img class="skill-claw" src="images/skill-claw.png" width="240" height="135" alt="">
+    </div>
+    <div class="skill-cutin"><img src="images/skill-eyes.png" width="220" height="64" alt=""></div>
+    <div class="skill-flash"></div>
+  </div>
 </body>
 </html>

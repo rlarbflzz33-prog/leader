@@ -4,9 +4,117 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>나는 팀장입니다</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-  <h1>나는 팀장입니다</h1>
-  <p>내 이름은 김규리입니다</p>
+  <main class="client">
+    <h1 class="client-title">나는 팀장입니다</h1>
+
+    <div class="screen">
+      <div class="frame">
+        <div id="stage" data-scene="outside">
+          <div class="outside">
+            <img class="island" src="images/island.jpeg" alt="해적 섬">
+            <img id="sub" src="images/ship.png" alt="들어오는 노틸러스호">
+            <div class="waves" aria-hidden="true"></div>
+            <div id="beam" role="img" aria-label="포탈" hidden></div>
+          </div>
+          <div class="inside" id="world">
+            <div class="room" data-floor="317" style="width: 769px">
+              <img src="images/bridge.gif" alt="조종실" style="height: 350px; top: 0px">
+              <img class="patch" src="images/bridge-patch.png" alt="">
+            </div>
+            <div class="room" data-floor="271" style="width: 761px">
+              <img src="images/corridor.jpeg" alt="객실 복도" style="height: 427px; top: -41px">
+              <!-- 나무통 옆의 견습 마법사 (직접 만든 캐릭터) -->
+              <button type="button" class="wizard" aria-label="견습 마법사에게 말 걸기"><span class="name-tag">견습 마법사</span></button>
+            </div>
+            <div class="room" data-floor="298" style="width: 620px">
+              <img src="images/cargo.jpeg" alt="화물칸" style="height: 447px; top: -82px">
+            </div>
+            <div class="room" data-floor="303" style="width: 620px">
+              <img src="images/dining-clean.png" alt="식당" style="height: 466px; top: -50px">
+              <!-- 배경 그림 속 판다 요리사를 누를 수 있게 하는 투명 버튼 -->
+              <button type="button" class="chef" aria-label="판다 요리사에게 말 걸기"></button>
+            </div>
+          </div>
+          <img id="portal" src="images/beam.png" alt="이전 방 포탈" hidden>
+          <img id="portal-next" src="images/beam.png" alt="다음 방 포탈" hidden>
+          <div id="hero">
+            <span id="up-hint" hidden><svg viewBox="0 0 24 24" role="img" aria-label="위쪽 방향키"><path d="M12 3 21 12.5H15.5V21h-7v-8.500H3Z"/></svg><span>포탈</span></span>
+            <img id="pirate" src="images/stand.png" alt="해적 캐릭터">
+            <span class="name-tag">귤</span>
+            <span class="guild">☠ 팀장</span>
+          </div>
+          <div class="minimap">
+            <div class="map-title"><span>MINI MAP</span><b aria-hidden="true">−</b><b aria-hidden="true">+</b><b aria-hidden="true">?</b><b class="wide" aria-hidden="true">WORLD</b><b class="wide" aria-hidden="true">NPC</b></div>
+            <div class="map-info">
+              <span class="map-icon" aria-hidden="true"></span>
+              <div><span>노틸러스</span><span id="map-name">노틸러스 선착장</span></div>
+            </div>
+            <div class="map-body">
+              <div class="map-outside" aria-hidden="true"><span class="mini-ship"></span><span class="mini-portal"></span></div>
+              <div class="map-inside"><i></i><i></i><i></i><i></i><span class="mini-portal" aria-hidden="true"></span><span class="mini-portal" aria-hidden="true"></span></div>
+              <b></b>
+            </div>
+            <span class="quest">정보 수집 <em id="count">0</em>/4</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="dialog" role="dialog" aria-label="대화" hidden>
+        <div class="dialog-main">
+          <div class="npc">
+            <img id="npc-face" src="images/character2.png" alt="">
+            <span id="npc-name">김규리</span>
+          </div>
+          <div class="speech">
+            <p id="talk" aria-live="polite">어서 와! 지금 노틸러스호가 들어오고 있어.</p>
+        <section data-zone data-line="첫 번째 구역 발견! 내 기본 정보야." hidden>
+          <h2>조종실 · 캐릭터</h2>
+          <dl><dt>이름</dt><dd>김규리</dd><dt>별명</dt><dd>귤</dd><dt>생년월일</dt><dd>2001.06.22</dd><dt>직업</dt><dd>해적 (팀장)</dd></dl>
+        </section>
+        <section data-zone data-line="견습 마법사를 마우스로 클릭해 말을 걸어 봐." hidden>
+          <h2>객실 복도 · 좋아하는 영화</h2>
+          <p><strong>해리포터</strong>, 최애 기숙사는 <strong>후플푸프</strong></p>
+        </section>
+        <section data-zone data-line="화물칸에는 내 전공 자료를 실어 뒀어." hidden>
+          <h2>화물칸 · 배움</h2>
+          <dl><dt>전공</dt><dd>경찰학</dd><dt>이메일</dt><dd><a href="mailto:rlarbflzz33@gmail.com">rlarbflzz33@gmail.com</a></dd></dl>
+        </section>
+        <section data-zone data-line="판다 요리사를 마우스로 클릭해 말을 걸어 봐." hidden>
+          <h2>식당 · 좋아하는 것</h2>
+          <p><strong>스쿠버다이빙</strong>. 일본에서 스노클링 가이드를 했고, 스쿠버다이빙 강사예요.</p>
+        </section>
+          </div>
+        </div>
+        <div class="dialog-buttons">
+          <button type="button" id="close" class="green">대화 그만하기</button>
+          <button type="button" id="next" class="orange">다음</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="status">
+      <p class="chat">귤 : <span id="chat">반가워!</span></p>
+      <div class="status-row">
+        <span class="level">LV. <b>25</b></span>
+        <span class="job">해적<br>귤</span>
+        <div class="gauge"><span>HP [2001/2001]</span><i class="hp"></i></div>
+        <div class="gauge"><span>MP [622/622]</span><i class="mp"></i></div>
+        <div class="gauge"><span>EXP. 7500[75.00%]</span><i class="exp"></i></div>
+        <button type="button" id="all" class="menu red">전체 정보</button>
+        <button type="button" id="attack" class="menu blue">공격</button>
+        <button type="button" id="jump" class="menu blue">점프</button>
+      </div>
+      <div class="pad">
+        <button type="button" data-move="left" aria-label="왼쪽으로 이동">◀</button>
+        <button type="button" id="up">↑ 포탈</button>
+        <button type="button" data-move="right" aria-label="오른쪽으로 이동">▶</button>
+        <span>← → 이동 · ↑ 포탈 · Alt 점프 · Ctrl 공격 · ↓ 엎드리기</span>
+      </div>
+    </div>
+  </main>
 </body>
 </html>

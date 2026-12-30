@@ -15,7 +15,7 @@ const TEAM = [
   { name: '김규리', role: '팀장', job: 'warrior', hair: '#2b2a33 #4d4b5c', cloth: '#9c2a2a #d24a3c', intro: '소개 내용이 들어갈 자리입니다.', page: 'kyuri/insa.html' },
   { name: '이호준', role: '팀원', job: 'mage',    hair: '#5b3a24 #8a5a34', cloth: '#2f3f92 #4c62c9', intro: '소개 내용이 들어갈 자리입니다.', page: 'hojun/insa.html' },
   { name: '손지원', role: '팀원', job: 'archer',  hair: '#a8641c #dc9a3a', cloth: '#2c7336 #4fa84a', intro: '소개 내용이 들어갈 자리입니다.', page: 'daldal/insa.html' },
-  { name: 'PYO',    role: '팀원', job: 'thief',   hair: '#4a3a6b #75609e', cloth: '#3a3d4c #626779', intro: '소개 내용이 들어갈 자리입니다.', page: 'PYO/insa.html' },
+  { name: 'PYO',    role: '팀원', job: 'thief',   hair: '#4a3a6b #75609e', cloth: '#3a3d4c #626779', intro: '소개 내용이 들어갈 자리입니다.', page: 'PYO/insa/insa.html' },
 ];
 
 // 캐릭터 선택 화면 아래에 이어지는 여백의 길이(화면 수). 배경의 나무도 이만큼 아래로 길어진다.
