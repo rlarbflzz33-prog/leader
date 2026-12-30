@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>내가 좋아하는 것들</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: #fbf7f0;
+      color: #2b2b2b;
+      line-height: 1.7;
+      word-break: keep-all;
+    }
+    header {
+      background: #1f2a44;
+      color: #fff;
+      text-align: center;
+      padding: 64px 20px;
+    }
+    header .icon { font-size: 72px; }
+    header h1 { font-size: 2.2rem; margin: 8px 0; }
+    header p { color: #f4b6a0; }
+    main { max-width: 860px; margin: 0 auto; padding: 40px 20px; }
+    section { margin-bottom: 48px; }
+    h2 {
+      font-size: 1.4rem;
+      border-left: 6px solid #e8603c;
+      padding-left: 12px;
+      margin-bottom: 20px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+      transition: transform 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); }
+    .swatch {
+      width: 100px;
+      height: 56px;
+      margin: 0 auto 16px;
+      border-radius: 28px 28px 14px 14px;
+      border-bottom: 18px solid #efe9dc;
+    }
+    .salmon { background: repeating-linear-gradient(115deg, #f5825a 0 14px, #ffd0bd 14px 18px); }
+    .tuna { background: #b8303f; }
+    .shrimp { background: repeating-linear-gradient(100deg, #f7a58c 0 10px, #ffe3d8 10px 18px); }
+    .card h3 { margin-bottom: 6px; }
+    ol { padding-left: 22px; }
+    [hidden] { display: none !important; }
+    [id^="panel-"]:focus { outline: none; }
+
+    /* 화면 전환용 흰 막 */
+    #fade {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.7s ease;
+    }
+    #fade.on { opacity: 1; pointer-events: auto; }
+
+    .home {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 10;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: #fff;
+      color: #1f2a44;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    /* 메인: 삼각편대 카드 */
+    #panel-home {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      padding: 40px 16px;
+      text-align: center;
+    }
+    #panel-home h1 { font-size: 2rem; line-height: 1.3; }
+    #panel-home > div > p { color: #6b655c; margin-top: 6px; }
+    .wedge {
+      --size: min(200px, calc((100vw - 48px) / 2));
+      display: grid;
+      grid-template-columns: repeat(2, var(--size));
+      gap: 16px 64px;
+      justify-content: center;
+    }
+    @media (max-width: 520px) { .wedge { gap: 16px; } }
+    .scene {
+      position: relative;
+      width: var(--size);
+      height: var(--size);
+      margin: 0;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .scene:first-child { grid-column: 1 / -1; justify-self: center; }
+    .scene[data-page="food"] { background: #ffe9dc; }
+    .scene[data-page="idol"] { background: #e9e1ff; }
+    .scene[data-page="band"] { background: #d8f0e8; }
+    .scene h2, .scene p {
+      position: absolute;
+      left: 0;
+      right: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .scene h2 { top: 6%; margin: 0; padding: 0; border: 0; font-size: 1rem; line-height: 1.3; }
+    .scene p { top: 18%; font-size: 0.75rem; line-height: 1.3; color: #5b554d; }
+    .scene svg { display: block; width: 100%; height: 100%; }
+    .item { cursor: grab; touch-action: none; }
+    .held, .held .item { cursor: grabbing; }
+    .held .target { cursor: pointer; }
+    .item.back { transition: transform 0.25s ease; }
+    .ring { fill: none; stroke: #1f2a44; stroke-width: 1.5; stroke-dasharray: 5 4; opacity: 0; }
+    .held .ring { opacity: 0.55; }
+    .bob { animation: bob 1.6s ease-in-out infinite; }
+    .held .bob, .done .bob { animation: none; }
+    @keyframes bob { 50% { transform: translateY(-4px); } }
+
+    /* 졸라맨 */
+    .man { fill: none; stroke: #2b2b2b; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .man .head { fill: #fff; }
+    .man .dot { fill: #2b2b2b; stroke: none; }
+    .after { visibility: hidden; }
+    .done .after { visibility: visible; }
+    .done .before { visibility: hidden; }
+    .note { font-size: 17px; opacity: 0; stroke: none; fill: #6b46d1; }
+    [data-page="band"] .note { fill: #1f7a62; }
+    .play-on .note { animation: note 1.4s ease-out infinite; }
+    .note:nth-child(2) { animation-delay: 0.35s !important; }
+    .note:nth-child(3) { animation-delay: 0.7s !important; }
+    .note:nth-child(4) { animation-delay: 1.05s !important; }
+    @keyframes note {
+      0% { opacity: 0; transform: translateY(8px); }
+      30% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-24px) rotate(6deg); }
+    }
+
+    /* 초밥 */
+    .soy { opacity: 0; transition: opacity 0.2s 0.4s; }
+    .done .soy { opacity: 0.85; }
+    .ripple { fill: none; stroke: #a8693f; stroke-width: 1.5; opacity: 0; }
+    [data-page="food"].done .dip { animation: dip 1s ease-in-out; }
+    [data-page="food"].done .ripple { animation: ripple 0.6s 0.4s ease-out; }
+    @keyframes dip { 45%, 60% { transform: translateY(20px); } }
+    @keyframes ripple {
+      0% { opacity: 1; transform: scale(0.4); }
+      100% { opacity: 0; transform: scale(1); }
+    }
+
+    /* 노래 */
+    .play-on .sway { animation: sway 0.8s ease-in-out infinite alternate; }
+    @keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+    /* 밴드 */
+    .walker { visibility: hidden; }
+    .walker.from-left { transform: translateX(-130px); }
+    .walker.from-right { transform: translateX(60px); }
+    .done .walker { visibility: visible; transform: none; transition: transform 1.3s linear; }
+    .leg { transform-origin: 0 -26px; }
+    .walking .walker .leg { animation: step 0.3s ease-in-out infinite alternate; }
+    .walking .walker .leg + .leg { animation-direction: alternate-reverse; }
+    @keyframes step { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+    .strum, .hit { transform-origin: 0 -50px; }
+    .play-on .strum { animation: strum 0.2s ease-in-out infinite alternate; }
+    .play-on .hit { animation: hit 0.18s ease-in-out infinite alternate; }
+    .play-on .hit.r { animation-direction: alternate-reverse; }
+    .play-on .bow { animation: bow 0.35s ease-in-out infinite alternate; }
+    @keyframes strum { from { transform: rotate(-6deg); } to { transform: rotate(8deg); } }
+    @keyframes hit { from { transform: rotate(-9deg); } to { transform: rotate(5deg); } }
+    @keyframes bow { from { transform: translate(-3px, 5px); } to { transform: translate(3px, -5px); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scene *, .scene .walker { animation: none !important; transition: none !important; }
+      .play-on .note { opacity: 1; }
+    }
+    #panel-idol header { background: #3b2a6b; }
+    #panel-idol header p { color: #d9c8ff; }
+    #panel-idol h2 { border-color: #7b5cd6; }
+    #panel-band header { background: #1f5c4d; }
+    #panel-band header p { color: #bfeadd; }
+    #panel-band h2 { border-color: #2f9e81; }
+    .album {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      background: #ece7f7;
+    }
+    .play {
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+    .play .album { margin-bottom: 0; }
+    .badge {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      width: 40px;
+      height: 40px;
+      line-height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+    }
+    .play[aria-pressed="true"] .album { outline: 4px solid #7b5cd6; }
+    .meta { color: #888; font-size: 0.85rem; margin-bottom: 8px; }
+    footer { text-align: center; padding: 24px; color: #888; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div id="fade" aria-hidden="true"></div>
+  <a class="home" href="#home" hidden>← 메인으로</a>
+
+  <div id="panel-home" tabindex="-1">
+    <div>
+      <h1>내가 좋아하는 것들</h1>
+      <p>물건을 눌러 집은 다음, 옆에 건네주세요.</p>
+    </div>
+
+    <div class="wedge">
+      <section class="scene" data-page="food" data-home="58,130" data-drop="142,112" data-hint="초밥을 집어 보세요" data-held="간장에 콕 찍어 주세요" data-done="콕!">
+        <h2>좋아하는 음식</h2>
+        <p role="status">초밥을 집어 보세요</p>
+        <svg viewBox="0 0 200 200">
+          <rect y="158" width="200" height="42" fill="#f3c9ae"/>
+          <g class="target" role="button" tabindex="0" aria-label="간장 종지">
+            <rect x="102" y="110" width="80" height="62" rx="12" class="ring"/>
+            <path d="M108 138 Q112 164 130 164 H154 Q172 164 176 138 Z" fill="#3d5a80"/>
+            <ellipse cx="142" cy="138" rx="34" ry="12" fill="#f7f7f2" stroke="#3d5a80" stroke-width="2"/>
+            <ellipse cx="142" cy="139" rx="27" ry="8" fill="#3b1d10"/>
+            <g transform="translate(142 139)"><ellipse class="ripple" rx="25" ry="7"/></g>
+          </g>
+          <g class="item" role="button" tabindex="0" aria-label="초밥">
+            <g class="dip"><g class="bob">
+              <rect x="-36" y="-26" width="72" height="52" fill="transparent"/>
+              <rect x="-26" y="-4" width="52" height="22" rx="10" fill="#fffdf6" stroke="#d9cfba" stroke-width="1.5"/>
+              <path class="soy" d="M-26 9 H26 Q25 18 16 18 H-16 Q-25 18 -26 9 Z" fill="#5a2d18"/>
+              <path d="M-31 3 Q-30 -17 0 -17 Q30 -17 31 3 Q0 -6 -31 3 Z" fill="#f5825a"/>
+              <path d="M-18 -13 L-22 -2 M-6 -16 L-9 -2 M7 -16 L5 -2 M19 -13 L18 -1" stroke="#ffd0bd" stroke-width="3" stroke-linecap="round"/>
+            </g></g>
+          </g>
+        </svg>
+      </section>
+
+      <section class="scene" data-page="idol" data-home="52,136" data-hint="마이크를 들어 보세요" data-held="졸라맨에게 건네주세요" data-done="흥얼흥얼~">
+        <h2>좋아하는 아이돌</h2>
+        <p role="status">마이크를 들어 보세요</p>
+        <svg viewBox="0 0 200 200">
+          <defs>
+            <g id="mic">
+              <path d="M-5 -5 H5 L3 20 H-3 Z" fill="#33304a"/>
+              <circle cy="-12" r="9" fill="#b9b6cc" stroke="#33304a" stroke-width="2"/>
+              <path d="M-8 -12 H8 M0 -20 V-4" stroke="#33304a" stroke-width="1"/>
+            </g>
+          </defs>
+          <rect y="172" width="200" height="28" fill="#cbbcf5"/>
+          <g>
+            <text class="note" x="92" y="108">♪</text>
+            <text class="note" x="168" y="102">♫</text>
+            <text class="note" x="102" y="90">♬</text>
+            <text class="note" x="160" y="126">♪</text>
+          </g>
+          <g class="target" role="button" tabindex="0" aria-label="졸라맨">
+            <rect x="106" y="74" width="68" height="112" rx="12" class="ring"/>
+            <rect x="106" y="74" width="68" height="112" fill="transparent"/>
+            <g transform="translate(140 182) scale(1.3)"><g class="man sway">
+              <path d="M0 -56 V-26 M0 -26 L-8 0 M0 -26 L8 0"/>
+              <circle class="head" cy="-66" r="10"/>
+              <circle class="dot" cx="-4" cy="-68" r="1.5"/><circle class="dot" cx="4" cy="-68" r="1.5"/>
+              <g class="before">
+                <path d="M0 -50 L-16 -42 M0 -50 L11 -32"/>
+                <path d="M-3 -63 Q0 -60 3 -63" stroke-width="1.5"/>
+              </g>
+              <g class="after">
+                <ellipse class="dot" cy="-62" rx="2.5" ry="3"/>
+                <path d="M0 -50 L-15 -41 L-10 -51 M0 -50 L14 -42 L19 -52"/>
+                <use href="#mic" transform="translate(-9 -52) rotate(25) scale(0.6)" stroke="none"/>
+              </g>
+            </g></g>
+          </g>
+          <g class="item" role="button" tabindex="0" aria-label="마이크">
+            <g class="before"><g class="bob">
+              <rect x="-26" y="-34" width="52" height="66" fill="transparent"/>
+              <use href="#mic" transform="rotate(20) scale(1.3)"/>
+            </g></g>
+          </g>
+        </svg>
+      </section>
+
+      <section class="scene" data-page="band" data-home="46,142" data-hint="기타를 들어 보세요" data-held="졸라맨에게 건네주세요" data-done="멤버들이 오고 있어요!">
+        <h2>좋아하는 밴드</h2>
+        <p role="status">기타를 들어 보세요</p>
+        <svg viewBox="0 0 200 200">
+          <defs>
+            <g id="guitar">
+              <path d="M8 0 H29" stroke="#6b4423" stroke-width="3"/>
+              <rect x="27" y="-3" width="6" height="6" rx="1" fill="#6b4423"/>
+              <circle cx="5" r="7" fill="#d9954a"/><circle cx="-5" r="9" fill="#d9954a"/>
+              <circle cx="3" r="3" fill="#4a2c14"/>
+              <path d="M-8 -3 V3" stroke="#4a2c14" stroke-width="2"/>
+            </g>
+          </defs>
+          <rect y="172" width="200" height="28" fill="#a9d9c9"/>
+          <g>
+            <text class="note" x="20" y="98">♪</text>
+            <text class="note" x="142" y="98">♫</text>
+            <text class="note" x="66" y="96">♬</text>
+            <text class="note" x="108" y="94">♪</text>
+          </g>
+
+          <!-- 일렉 기타 -->
+          <g transform="translate(24 182)"><g class="walker from-left man">
+            <path class="leg" d="M0 -26 L-8 0"/><path class="leg" d="M0 -26 L8 0"/>
+            <path d="M0 -56 V-26"/>
+            <circle class="head" cy="-66" r="10"/>
+            <circle class="dot" cx="-4" cy="-67" r="1.5"/><circle class="dot" cx="4" cy="-67" r="1.5"/>
+            <g transform="translate(-2 -32) rotate(-25)" stroke="none">
+              <path d="M4 0 H27" stroke="#2b2b2b" stroke-width="2.5"/>
+              <path d="M25 -2 L32 -5 L31 2 L25 2 Z" fill="#d6374a"/>
+              <path d="M-12 -7 L-3 -5 L8 -10 L5 -2 L5 3 L8 8 L-3 6 L-13 9 L-9 1 Z" fill="#d6374a"/>
+              <path d="M-4 -3 V3 M0 -3 V3" stroke="#fff" stroke-width="1.5"/>
+            </g>
+            <path d="M0 -50 L12 -48 L16 -41"/>
+            <path class="strum" d="M0 -50 L-12 -42 L-4 -32"/>
+          </g></g>
+
+          <!-- 드럼 -->
+          <g transform="translate(77 182)"><g class="walker from-left man">
+            <path class="leg" d="M0 -26 L-8 0"/><path class="leg" d="M0 -26 L8 0"/>
+            <path d="M0 -56 V-26"/>
+            <circle class="head" cy="-66" r="10"/>
+            <circle class="dot" cx="-4" cy="-67" r="1.5"/><circle class="dot" cx="4" cy="-67" r="1.5"/>
+            <g stroke-width="1.5">
+              <path d="M-17 -18 V0 M20 -33 V0"/>
+              <rect x="-25" y="-26" width="16" height="9" rx="2" fill="#f2b33d"/>
+              <circle cy="-13" r="13" fill="#f2b33d"/><circle cy="-13" r="9" fill="#fff"/>
+              <ellipse cx="20" cy="-34" rx="9" ry="2" fill="#ffe08a"/>
+            </g>
+            <g class="hit"><path d="M0 -50 L-12 -42"/><path d="M-12 -42 L-19 -29" stroke="#a0672f" stroke-width="2"/></g>
+            <g class="hit r"><path d="M0 -50 L11 -44"/><path d="M11 -44 L22 -38" stroke="#a0672f" stroke-width="2"/></g>
+          </g></g>
+
+          <!-- 바이올린 -->
+          <g transform="translate(173 182)"><g class="walker from-right man">
+            <path class="leg" d="M0 -26 L-8 0"/><path class="leg" d="M0 -26 L8 0"/>
+            <path d="M0 -56 V-26"/>
+            <circle class="head" cy="-66" r="10"/>
+            <circle class="dot" cx="-4" cy="-67" r="1.5"/><circle class="dot" cx="4" cy="-67" r="1.5"/>
+            <path d="M0 -50 L12 -42 L20 -53"/>
+            <g transform="translate(9 -53) rotate(-8)" stroke="none">
+              <path d="M4 0 H15" stroke="#3a1d0d" stroke-width="2"/>
+              <circle cx="-3" r="5" fill="#9c4a1f"/><circle cx="4" r="4" fill="#9c4a1f"/>
+            </g>
+            <g class="bow"><path d="M0 -50 L-10 -40 L3 -40"/><path d="M3 -40 L15 -68" stroke="#6b4423" stroke-width="1.5"/></g>
+          </g></g>
+
+          <g class="target" role="button" tabindex="0" aria-label="졸라맨">
+            <rect x="100" y="98" width="56" height="88" rx="12" class="ring"/>
+            <rect x="100" y="98" width="56" height="88" fill="transparent"/>
+            <g transform="translate(127 182)"><g class="man">
+              <path d="M0 -56 V-26 M0 -26 L-8 0 M0 -26 L8 0"/>
+              <circle class="head" cy="-66" r="10"/>
+              <circle class="dot" cx="-4" cy="-68" r="1.5"/><circle class="dot" cx="4" cy="-68" r="1.5"/>
+              <path d="M-3 -63 Q0 -60 3 -63" stroke-width="1.5"/>
+              <path class="before" d="M0 -50 L-16 -42 M0 -50 L11 -32"/>
+              <g class="after">
+                <use href="#guitar" transform="translate(-2 -32) rotate(-25)" stroke="none"/>
+                <path d="M0 -50 L12 -48 L16 -41"/>
+                <path class="strum" d="M0 -50 L-12 -42 L-4 -32"/>
+              </g>
+            </g></g>
+          </g>
+
+          <g class="item" role="button" tabindex="0" aria-label="기타">
+            <g class="before"><g class="bob">
+              <rect x="-32" y="-28" width="64" height="56" fill="transparent"/>
+              <use href="#guitar" transform="rotate(-35) scale(1.5) translate(-9 0)"/>
+            </g></g>
+          </g>
+        </svg>
+      </section>
+    </div>
+  </div>
+
+  <div id="panel-food" tabindex="-1" hidden>
+  <header>
+    <div class="icon" aria-hidden="true">🍣</div>
+    <h1>내가 좋아하는 음식, 초밥</h1>
+    <p>한 입에 담긴 작은 행복</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>초밥을 좋아하는 이유</h2>
+      <p>녹진하면서 감칠맛이 있고, 맛이 풍부한 데다 식감까지 좋아서 초밥을 좋아해요.</p>
+    </section>
+
+    <section>
+      <h2>추천 초밥 BEST 3</h2>
+      <div class="cards">
+        <article class="card">
+          <div class="swatch salmon" aria-hidden="true"></div>
+          <h3>연어 초밥</h3>
+          <p>부드럽고 고소한 맛이 입안에서 사르르 녹아요.</p>
+        </article>
+        <article class="card">
+          <div class="swatch tuna" aria-hidden="true"></div>
+          <h3>참치 초밥</h3>
+          <p>진한 감칠맛과 깔끔한 풍미가 매력이에요.</p>
+        </article>
+        <article class="card">
+          <div class="swatch shrimp" aria-hidden="true"></div>
+          <h3>생새우 초밥</h3>
+          <p>탱글하면서도 녹진한 단맛이 좋아요.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>요즘 맛있는 초밥집</h2>
+      <article class="card">
+        <h3>재주초밥</h3>
+        <p>📍 대전 · 요즘 제가 맛있게 먹고 있는 곳이에요.</p>
+      </article>
+    </section>
+
+    <section>
+      <h2>더 맛있게 먹는 팁</h2>
+      <ol>
+        <li>담백한 흰살 생선부터 시작해 기름진 생선 순서로 먹어요.</li>
+        <li>간장은 밥보다 생선 쪽에 살짝 찍어요.</li>
+        <li>다음 초밥을 먹기 전에 생강절임으로 입안을 정리해요.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>🍵 오늘 저녁은 초밥 어때요?</footer>
+  </div>
+
+  <div id="panel-idol" tabindex="-1" hidden>
+  <header>
+    <div class="icon" aria-hidden="true">🎤</div>
+    <h1>내가 좋아하는 아이돌, 엔믹스</h1>
+    <p>NMIXX</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>엔믹스는?</h2>
+      <p>2022년 2월에 데뷔한 JYP엔터테인먼트의 걸그룹이에요. 현재 릴리, 해원, 설윤, 배이, 지우, 규진 여섯 명이 활동하고 있어요.</p>
+    </section>
+
+    <section>
+      <h2>대표곡</h2>
+      <p class="meta" id="play-status" role="status">앨범 자켓을 누르면 30초 미리듣기가 재생돼요.</p>
+      <div class="cards">
+        <article class="card">
+          <button type="button" class="play" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7c/9b/0b/7c9b0b47-6fe5-864a-c482-50e01b06c604/mzaf_16795463456215461962.plus.aac.p.m4a" aria-label="O.O 미리듣기" aria-pressed="false">
+            <img class="album" src="https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c9/84/6e/c9846ea7-c780-70da-e98b-d051615be37f/738676858525.jpg/600x600bb.jpg" alt="O.O 앨범 자켓" width="600" height="600" loading="lazy">
+            <span class="badge" aria-hidden="true">▶</span>
+          </button>
+          <h3>O.O</h3>
+          <p class="meta">2022 · AD MARE</p>
+          <p>엔믹스의 시작을 알린 데뷔곡이에요.</p>
+        </article>
+        <article class="card">
+          <button type="button" class="play" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a3/27/02/a3270250-c8c0-0619-2f58-b9cc78160a68/mzaf_158087934272308642.plus.aac.p.m4a" aria-label="DICE 미리듣기" aria-pressed="false">
+            <img class="album" src="https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/6f/db/b4/6fdbb4af-0729-bd45-befe-9a67e7596311/738676860016.jpg/600x600bb.jpg" alt="DICE 앨범 자켓" width="600" height="600" loading="lazy">
+            <span class="badge" aria-hidden="true">▶</span>
+          </button>
+          <h3>DICE</h3>
+          <p class="meta">2022 · ENTWURF</p>
+          <p>두 번째 싱글 앨범 ENTWURF의 타이틀곡이에요.</p>
+        </article>
+        <article class="card">
+          <button type="button" class="play" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2c/93/71/2c93718b-3a3d-ba14-a610-261f1fdb1e20/mzaf_15356378892966252460.plus.aac.p.m4a" aria-label="Love Me Like This 미리듣기" aria-pressed="false">
+            <img class="album" src="https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/71/6a/00/716a004b-30cb-c898-0165-abb34759b9b8/738676860504.jpg/600x600bb.jpg" alt="Love Me Like This 앨범 자켓" width="600" height="600" loading="lazy">
+            <span class="badge" aria-hidden="true">▶</span>
+          </button>
+          <h3>Love Me Like This</h3>
+          <p class="meta">2023 · expérgo</p>
+          <p>첫 번째 미니 앨범 expérgo의 타이틀곡이에요.</p>
+        </article>
+        <article class="card">
+          <button type="button" class="play" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/94/8f/15/948f15ca-29bf-5632-61d2-a15413a81213/mzaf_5420449559043797713.plus.aac.p.m4a" aria-label="DASH 미리듣기" aria-pressed="false">
+            <img class="album" src="https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/58/67/42/58674202-0971-b51e-df73-b5695cfadd6e/8809928950259_Cover.jpg/600x600bb.jpg" alt="DASH 앨범 자켓" width="600" height="600" loading="lazy">
+            <span class="badge" aria-hidden="true">▶</span>
+          </button>
+          <h3>DASH</h3>
+          <p class="meta">2024 · Fe3O4: BREAK</p>
+          <p>Fe3O4 시리즈의 문을 연 앨범의 타이틀곡이에요.</p>
+        </article>
+        <article class="card">
+          <button type="button" class="play" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1f/59/35/1f59352b-302e-2631-6959-5a9b44251e4e/mzaf_17173132131021232743.plus.aac.p.m4a" aria-label="Blue Valentine 미리듣기" aria-pressed="false">
+            <img class="album" src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a7/5d/54/a75d54db-b997-d410-b6dd-25f7e766392a/8809928955148_Cover.jpg/600x600bb.jpg" alt="Blue Valentine 앨범 자켓" width="600" height="600" loading="lazy">
+            <span class="badge" aria-hidden="true">▶</span>
+          </button>
+          <h3>Blue Valentine</h3>
+          <p class="meta">2025 · Blue Valentine</p>
+          <p>첫 번째 정규 앨범의 타이틀곡이에요.</p>
+        </article>
+        <article class="card">
+          <button type="button" class="play" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/06/56/9a/06569a82-fced-ad65-039c-ebc578a8b826/mzaf_12828197655391223632.plus.aac.p.m4a" aria-label="Heavy Serenade 미리듣기" aria-pressed="false">
+            <img class="album" src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d4/4b/ad/d44bad0b-9d7b-f68c-f6d7-3eca7036036d/8809928958262_Cover.jpg/600x600bb.jpg" alt="Heavy Serenade 앨범 자켓" width="600" height="600" loading="lazy">
+            <span class="badge" aria-hidden="true">▶</span>
+          </button>
+          <h3>Heavy Serenade</h3>
+          <p class="meta">2026 · Heavy Serenade</p>
+          <p>앨범과 이름이 같은 타이틀곡이에요.</p>
+        </article>
+      </div>
+      <p class="meta">앨범 자켓·미리듣기 출처: Apple Music</p>
+    </section>
+  </main>
+
+  <footer>🎧 오늘은 엔믹스 노래 어때요?</footer>
+  </div>
+
+  <div id="panel-band" tabindex="-1" hidden>
+  <header>
+    <div class="icon" aria-hidden="true">🎻</div>
+    <h1>내가 좋아하는 밴드, 루시</h1>
+    <p>LUCY</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>루시는?</h2>
+      <p>2019년 JTBC 《슈퍼밴드》에서 결성되어 2위를 차지하고, 2020년 5월 8일 《DEAR.》로 데뷔한 4인조 밴드예요. 멤버는 신예찬, 최상엽, 조원상, 신광일이에요.</p>
+    </section>
+
+    <section>
+      <h2>내 pick 대표곡</h2>
+      <p class="meta" role="status">앨범 자켓을 누르면 30초 미리듣기가 재생돼요.</p>
+      <div class="cards">
+        <article class="card">
+          <button type="button" class="play" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7f/fc/f7/7ffcf718-95a3-d6d3-83e4-70c591e0a0dc/mzaf_1499136766486724316.plus.aac.p.m4a" aria-label="낙화 미리듣기" aria-pressed="false">
+            <img class="album" src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/bb/bf/32/bbbf3269-45da-dad6-feb9-f9f60846ee94/191953381329.jpg/600x600bb.jpg" alt="낙화 앨범 자켓" width="600" height="600" loading="lazy">
+            <span class="badge" aria-hidden="true">▶</span>
+          </button>
+          <h3>낙화</h3>
+          <p class="meta">2024 · FROM.</p>
+        </article>
+        <article class="card">
+          <button type="button" class="play" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/12/c3/96/12c396c9-7175-f351-4b3b-909116dbb8db/mzaf_17709926945410916352.plus.aac.p.m4a" aria-label="이미 다 알고 있었지만 미리듣기" aria-pressed="false">
+            <img class="album" src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/09/db/e9/09dbe952-dad1-5d0f-1ae8-e8368fdd52ed/8804775269509.jpg/600x600bb.jpg" alt="이미 다 알고 있었지만 앨범 자켓" width="600" height="600" loading="lazy">
+            <span class="badge" aria-hidden="true">▶</span>
+          </button>
+          <h3>이미 다 알고 있었지만</h3>
+          <p class="meta">2022 · Childhood</p>
+        </article>
+        <article class="card">
+          <button type="button" class="play" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b5/3f/0f/b53f0f6c-f362-1b91-80cd-ba875f11a8e4/mzaf_156731115567287673.plus.aac.p.m4a" aria-label="결국 아무것도 알 수 없었지만 미리듣기" aria-pressed="false">
+            <img class="album" src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/c8/3e/2b/c83e2b57-dc2b-24f2-209d-b10c628a7ce3/8804775223884.jpg/600x600bb.jpg" alt="결국 아무것도 알 수 없었지만 앨범 자켓" width="600" height="600" loading="lazy">
+            <span class="badge" aria-hidden="true">▶</span>
+          </button>
+          <h3>결국 아무것도 알 수 없었지만</h3>
+          <p class="meta">2021 · BLUE</p>
+        </article>
+        <article class="card">
+          <button type="button" class="play" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/91/c8/70/91c8706f-d24d-c876-75e1-6858617acbff/mzaf_14249450081778991159.plus.aac.p.m4a" aria-label="아마 괜찮을 너에게 미리듣기" aria-pressed="false">
+            <img class="album" src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/7b/b9/8a/7bb98a9f-4eca-5538-465a-556342fde276/191953595610.jpg/600x600bb.jpg" alt="아마 괜찮을 너에게 앨범 자켓" width="600" height="600" loading="lazy">
+            <span class="badge" aria-hidden="true">▶</span>
+          </button>
+          <h3>아마 괜찮을 너에게</h3>
+          <p class="meta">2026 · 다시!</p>
+        </article>
+        <article class="card">
+          <button type="button" class="play" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5c/26/f3/5c26f381-4717-3a2d-a39b-7add0d4bd3c6/mzaf_16372786477497436856.plus.aac.p.m4a" aria-label="히어로 미리듣기" aria-pressed="false">
+            <img class="album" src="https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f4/8d/2f/f48d2f50-2079-8260-2953-2a3b66bc4d87/8804775157707.jpg/600x600bb.jpg" alt="히어로 앨범 자켓" width="600" height="600" loading="lazy">
+            <span class="badge" aria-hidden="true">▶</span>
+          </button>
+          <h3>히어로</h3>
+          <p class="meta">2021 · INSIDE</p>
+        </article>
+        <article class="card">
+          <button type="button" class="play" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/de/a3/6f/dea36fa0-5feb-d0d5-d868-e6d4ea16cd78/mzaf_12499156515004792025.plus.aac.p.m4a" aria-label="발아 미리듣기" aria-pressed="false">
+            <img class="album" src="https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/48/4c/9e/484c9ea2-7847-508c-a90c-07dd018200c3/191953539218.jpg/600x600bb.jpg" alt="발아 앨범 자켓" width="600" height="600" loading="lazy">
+            <span class="badge" aria-hidden="true">▶</span>
+          </button>
+          <h3>발아</h3>
+          <p class="meta">2026 · Childish</p>
+        </article>
+      </div>
+      <p class="meta">앨범 자켓·미리듣기 출처: Apple Music</p>
+    </section>
+
+    <section>
+      <h2>일부러 뺀 곡</h2>
+      <p>'개화', '아니 근데 진짜'는 너무 국룰 노래라서 제외했어요.</p>
+    </section>
+  </main>
+
+  <footer>🎧 오늘은 루시 노래 어때요?</footer>
+  </div>
+
+  <script>
+    const player = new Audio();
+    let playing = null;
+
+    function setPlaying(button) {
+      if (playing) {
+        playing.setAttribute('aria-pressed', 'false');
+        playing.querySelector('.badge').textContent = '▶';
+      }
+      playing = button;
+      if (playing) {
+        playing.setAttribute('aria-pressed', 'true');
+        playing.querySelector('.badge').textContent = '■';
+      }
+    }
+
+    function stopPreview() {
+      player.pause();
+      setPlaying(null);
+    }
+
+    document.querySelectorAll('.play').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (button === playing) {
+          stopPreview();
+          return;
+        }
+        setPlaying(button);
+        const status = button.closest('section').querySelector('[role="status"]');
+        status.textContent = '앨범 자켓을 누르면 30초 미리듣기가 재생돼요.';
+        player.src = button.dataset.preview;
+        player.play().catch((error) => {
+          if (error.name === 'AbortError') return;
+          stopPreview();
+          status.textContent = '미리듣기를 재생하지 못했어요.';
+        });
+      });
+    });
+
+    player.addEventListener('ended', () => setPlaying(null));
+
+    /* ---------- 화면 전환 ---------- */
+    const PAGES = ['home', 'food', 'idol', 'band'];
+    const FADE_MS = 700;
+    const fade = document.getElementById('fade');
+    const homeLink = document.querySelector('.home');
+    const resets = [];
+    let busy = false;
+    let timer = 0;
+
+    function currentPage() {
+      const name = location.hash.slice(1);
+      return PAGES.includes(name) ? name : 'home';
+    }
+
+    function showPage(name) {
+      stopPreview();
+      resets.forEach((reset) => reset());
+      PAGES.forEach((page) => {
+        document.getElementById('panel-' + page).hidden = page !== name;
+      });
+      homeLink.hidden = name === 'home';
+      window.scrollTo(0, 0);
+    }
+
+    // 하얗게 사라졌다가 새 화면이 나타난다.
+    function fadeTo(name) {
+      clearTimeout(timer);
+      busy = true;
+      fade.classList.add('on');
+      timer = setTimeout(() => {
+        showPage(name);
+        document.getElementById('panel-' + name).focus({ preventScroll: true });
+        fade.classList.remove('on');
+        busy = false;
+      }, FADE_MS + 50);
+    }
+
+    function goTo(name) {
+      history.pushState(null, '', '#' + name);
+      fadeTo(name);
+    }
+
+    homeLink.addEventListener('click', (event) => {
+      event.preventDefault();
+      goTo('home');
+    });
+    window.addEventListener('popstate', () => fadeTo(currentPage()));
+    history.scrollRestoration = 'manual';
+
+    /* ---------- 카드 연출 ---------- */
+    const WALK_MS = 1300;
+    const acts = {
+      food(card) {
+        timer = setTimeout(() => goTo('food'), 1100);
+      },
+      idol(card) {
+        card.classList.add('play-on');
+        timer = setTimeout(() => goTo('idol'), 2500);
+      },
+      band(card, say) {
+        card.classList.add('walking');
+        timer = setTimeout(() => {
+          card.classList.remove('walking');
+          card.classList.add('play-on');
+          say('연주 시작!');
+          timer = setTimeout(() => goTo('band'), 3000);
+        }, WALK_MS);
+      }
+    };
+
+    document.querySelectorAll('.scene').forEach((card) => {
+      const svg = card.querySelector('svg');
+      const item = card.querySelector('.item');
+      const target = card.querySelector('.target');
+      const hint = card.querySelector('[role="status"]');
+      const point = (text) => text.split(',').map(Number);
+      const home = point(card.dataset.home);
+      let pos = home;
+      let held = false;
+      let press = null; // 누르고 있는 동안의 정보
+
+      const say = (text) => { hint.textContent = text; };
+
+      function moveTo(next) {
+        pos = next;
+        item.style.transform = `translate(${pos[0]}px, ${pos[1]}px)`;
+      }
+
+      function toSvg(event) {
+        const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+        return [p.x, p.y];
+      }
+
+      function overTarget(event) {
+        const box = target.getBoundingClientRect();
+        return event.clientX >= box.left && event.clientX <= box.right &&
+          event.clientY >= box.top && event.clientY <= box.bottom;
+      }
+
+      function pickUp() {
+        held = true;
+        busy = true;
+        item.classList.remove('back');
+        card.classList.add('held');
+        say(card.dataset.held);
+      }
+
+      function putBack() {
+        held = false;
+        busy = false;
+        press = null;
+        card.classList.remove('held');
+        item.classList.add('back');
+        moveTo(home);
+        say(card.dataset.hint);
+      }
+
+      function deliver() {
+        held = false;
+        press = null;
+        card.classList.remove('held');
+        card.classList.add('done');
+        if (card.dataset.drop) {
+          item.classList.add('back');
+          moveTo(point(card.dataset.drop));
+        }
+        say(card.dataset.done);
+        acts[card.dataset.page](card, say);
+      }
+
+      resets.push(() => {
+        card.classList.remove('done', 'walking', 'play-on');
+        putBack();
+        item.classList.remove('back');
+      });
+
+      // 마우스·터치: 눌러서 집고 대상을 누르거나, 그대로 끌어다 놓는다.
+      item.addEventListener('pointerdown', (event) => {
+        if (busy || event.button !== 0) return;
+        const p = toSvg(event);
+        press = { x: event.clientX, y: event.clientY, dx: pos[0] - p[0], dy: pos[1] - p[1], first: true, dragged: false };
+        pickUp();
+      });
+
+      window.addEventListener('pointermove', (event) => {
+        if (!held || !press) return;
+        if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) press.dragged = true;
+        const p = toSvg(event);
+        const clamp = (v) => Math.min(185, Math.max(15, v));
+        moveTo([clamp(p[0] + press.dx), clamp(p[1] + press.dy)]);
+      });
+
+      window.addEventListener('pointerup', (event) => {
+        if (!held) return;
+        if (overTarget(event)) deliver();
+        else if (!press) return;
+        else if (press.first && !press.dragged) press.first = false;
+        else putBack();
+      });
+
+      window.addEventListener('pointercancel', () => { if (held) putBack(); });
+
+      target.addEventListener('pointerdown', () => {
+        if (!busy) say('먼저 ' + card.dataset.hint);
+      });
+
+      // 키보드·스크린리더
+      function activate(element) {
+        if (element === item) {
+          if (held) putBack();
+          else if (!busy) pickUp();
+        } else if (held) deliver();
+        else if (!busy) say('먼저 ' + card.dataset.hint);
+      }
+      [item, target].forEach((element) => {
+        element.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          if (!event.repeat) activate(element);
+        });
+        element.addEventListener('click', (event) => {
+          if (event.detail === 0) activate(element);
+        });
+      });
+    });
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && document.querySelector('.scene.held')) resets.forEach((reset) => reset());
+    });
+
+    showPage(currentPage());
+  </script>
+</body>
+</html>
