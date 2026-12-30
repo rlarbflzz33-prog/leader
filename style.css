@@ -1,118 +1,99 @@
-:root {
-  --bg: #f4f6fb;
-  --card: #ffffff;
-  --text: #1f2440;
-  --muted: #5d647f;
-  --accent: #4f5bd5;
-  --leader: #e0733a;
+* { box-sizing: border-box; }
+body { margin: 0; font-family: sans-serif; color: #222; }
+/* 버섯 건물 배경. 그림은 script.js가 그린다 */
+@font-face {
+  font-family: 'Maplestory';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFBold.woff') format('woff');
+  font-weight: 700;
+  font-display: swap;
 }
+main { container-type: inline-size; }
 
-body.dark {
-  --bg: #14172a;
-  --card: #222742;
-  --text: #eef0fa;
-  --muted: #a9afc9;
-}
+/* 헤더: 히어로에서는 숨기고 캐릭터 선택 화면부터 보인다. main 밖에 있어야 화면에 고정된다 */
+.site-header { --gap: clamp(10px, 2.4vw, 28px); position: fixed; top: 0; right: 0; left: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--gap); height: 52px; padding: 0 clamp(12px, 3vw, 32px); color: #faeccb; background: #4d2812; border-bottom: 4px solid #24140d; font-family: 'Maplestory', 'Malgun Gothic', sans-serif; font-weight: 700; white-space: nowrap; }
+.site-header:not(.shown) { visibility: hidden; translate: 0 -100%; }
+.site-header nav { display: flex; gap: var(--gap); }
+.site-header a { color: inherit; font-size: clamp(13px, 1.6vw, 17px); line-height: 48px; text-decoration: none; }
+.site-header a:hover { color: #ffe796; }
+.site-header a[aria-current] { color: #ffc54b; box-shadow: inset 0 -4px #ffc54b; }
+.site-header a:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.site-header .team-name { font-size: clamp(16px, 2vw, 22px); }
+@media (prefers-reduced-motion: no-preference) { .site-header { transition: translate 0.3s ease-out, visibility 0.3s; } }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+/* 풀페이지: 스크롤하면 .page가 한 화면씩 맞춰 넘어간다 */
+html { scroll-snap-type: y mandatory; scrollbar-gutter: stable; }
+html:has(dialog[open]) { overflow: hidden; } /* 팝업이 떠 있는 동안 뒤 화면을 멈춘다 */
+.page { scroll-snap-align: start; scroll-snap-stop: always; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* 위에서부터 히어로(100vh), 캐릭터 선택(100vh), 추가 콘텐츠 순서다. 그림은 캐릭터 선택 화면의 가운데(위에서 435도트)를 기준으로 맞춘다.
+   넓은 화면은 버섯이 헤더에 가리지 않게 그림을 --scene-shift만큼 내린다.
+   전체 도트 높이(--scene-rows)는 script.js가 넣는다 */
+#treehouse { --scene-rows: 1380; --scene-shift: min(52px, 10vh); --scene-width: max(100cqw, 177.78vh); display: flow-root; position: relative; height: calc(150vh + var(--scene-shift) + var(--scene-width) * (var(--scene-rows) - 435) / 480); padding: 0; overflow: clip; background: #438eee; }
+#treehouse[data-layout="narrow"] { --scene-shift: 0px; }
+/* 히어로 */
+.hero { position: relative; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; text-align: center; color: #fff; font-family: 'Maplestory', 'Malgun Gothic', sans-serif; font-weight: 700; word-break: keep-all; }
+.hero h1, .hero p { margin: 0; paint-order: stroke fill; -webkit-text-stroke: 8px #24140d; }
+.hero h1 { font-size: clamp(40px, 7cqw, 88px); line-height: 1.2; text-wrap: balance; }
+.hero p { font-size: clamp(17px, 2cqw, 24px); line-height: 1.5; -webkit-text-stroke-width: 5px; }
+.cta { margin-top: 12px; padding: 14px 32px; font-size: clamp(18px, 2cqw, 22px); color: #4d2812; background: #ffc54b; border: 4px solid #24140d; box-shadow: inset 0 4px #ffe796, inset 0 -6px #df7a16; text-decoration: none; }
+.cta:hover { background: #ffd473; }
+.cta:active { translate: 0 3px; }
+.cta:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
 
-body {
-  min-height: 100vh;
-  padding: 72px 20px 40px;
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Malgun Gothic", system-ui, sans-serif;
-  text-align: center;
-  transition: background 0.3s, color 0.3s;
-}
+/* 캐릭터 선택. position을 주면 그림 위의 주사위 버튼을 덮으므로 주지 않는다 */
+#select { display: flow-root; height: 100vh; }
+/* 화면 이름은 헤더가 보여 주므로 제목은 스크린 리더용으로만 남긴다 */
+#select h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+/* 그림과 간판 글자를 같은 상자에 담아 화면 크기가 바뀌어도 함께 움직이게 한다 */
+.scene { position: absolute; top: calc(150vh + var(--scene-shift) - var(--scene-width) * 435 / 480); left: 50%; width: var(--scene-width); height: calc(var(--scene-width) * var(--scene-rows) / 480); transform: translateX(-50%); }
+/* 캐릭터 선택 화면 아래의 추가 콘텐츠 자리 */
+.content { position: absolute; top: 200vh; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; justify-content: space-between; }
+/* 넓은 화면은 왼쪽 나무를 피해 오른쪽에 글상자를 둔다 */
+.content .page { flex: none; min-height: 100vh; display: flex; align-items: center; justify-content: flex-end; padding: 76px 7cqw 24px; }
+.board { width: min(720px, 54cqw); padding: clamp(24px, 4cqw, 48px); color: #4d2812; background: #faeccb; border: 12px solid #9a5b22; outline: 4px solid #24140d; box-shadow: inset 0 0 0 4px #4d2812; font-family: 'Maplestory', 'Malgun Gothic', sans-serif; font-weight: 700; word-break: keep-all; }
+.board h2 { margin: 0 0 16px; font-size: clamp(26px, 3.4cqw, 42px); line-height: 1.3; }
+.board p { margin: 0; font-size: clamp(16px, 1.6cqw, 20px); line-height: 1.6; }
+/* 팀원 버튼과 홈페이지 링크. 내용은 script.js의 TEAM으로 만든다 */
+.member-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.member { display: flex; align-items: center; gap: 16px; padding: 12px 16px; color: inherit; background: #ffc54b; border: 4px solid #24140d; box-shadow: inset 0 4px #ffe796, inset 0 -6px #df7a16; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.member:hover { background: #ffd473; }
+.member:active { translate: 0 3px; }
+.member:focus-visible, .modal button:focus-visible { outline: 4px solid #b8321f; outline-offset: 3px; }
+.member canvas { flex: none; width: 60px; image-rendering: pixelated; }
+.member span { display: block; font-size: 16px; line-height: 1.4; }
+.member .name { font-size: 22px; }
 
-header {
-  margin-bottom: 40px;
+/* 팀원 소개 팝업 */
+.modal { width: min(440px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 0; color: #4d2812; background: #faeccb; border: 12px solid #9a5b22; outline: 4px solid #24140d; box-shadow: inset 0 0 0 4px #4d2812; font-family: 'Maplestory', 'Malgun Gothic', sans-serif; font-weight: 700; text-align: center; word-break: keep-all; }
+.modal::backdrop { background: rgb(20 12 8 / 65%); }
+.modal-body { padding: 32px 28px 28px; }
+.modal canvas { width: 120px; image-rendering: pixelated; }
+.modal h2 { margin: 8px 0 0; font-size: 32px; line-height: 1.3; }
+.modal p { margin: 4px 0 0; font-size: 18px; line-height: 1.6; }
+.modal .intro { margin-top: 16px; }
+.modal button { margin-top: 24px; padding: 10px 32px; color: #fff; background: #4d2812; border: 4px solid #24140d; font: inherit; font-size: 17px; cursor: pointer; }
+.modal button:hover { background: #743f18; }
+@container (max-width: 800px) {
+  .member-list { grid-template-columns: 1fr; gap: 12px; }
+  .member { padding: 8px 12px; }
+  .member canvas { width: 40px; }
+  .content .page { justify-content: center; padding: 76px 24px 24px; }
+  .board { width: 100%; }
 }
+#treehouseBg { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+/* 위치와 크기는 script.js가 간판 안쪽에 맞춰 넣는다 */
+.sign { position: absolute; display: flex; flex-direction: column; align-items: center; padding: calc(var(--scene-width) * 0.01); text-align: center; color: #4d2812; font-family: 'Maplestory', 'Malgun Gothic', sans-serif; font-weight: 700; }
+.sign p { margin: 0; font-size: calc(var(--scene-width) * 0.015); line-height: 1.5; }
+.sign .name { font-size: calc(var(--scene-width) * 0.03); line-height: 1.3; }
+/* 좁은 화면은 오른쪽에 주사위 자리를 비운다 */
+[data-layout="narrow"] .sign { padding: 0 calc(var(--scene-width) * 0.06) 0 0; }
+[data-layout="narrow"] .sign .name { font-size: calc(var(--scene-width) * 0.024); }
 
-h1 {
-  margin: 8px 0;
-  font-size: 2.4rem;
-}
-
-.greeting {
-  color: var(--accent);
-  font-weight: bold;
-}
-
-.subtitle {
-  color: var(--muted);
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 20px;
-  max-width: 880px;
-  margin: 0 auto;
-  list-style: none;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  height: 100%;
-  padding: 28px 16px;
-  border-radius: 16px;
-  background: var(--card);
-  color: inherit;
-  text-decoration: none;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.card:hover,
-.card:focus-visible {
-  transform: translateY(-6px);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.16);
-}
-
-.avatar {
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 1.8rem;
-  font-weight: bold;
-}
-
-.leader .avatar {
-  background: var(--leader);
-}
-
-.role {
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.name {
-  font-size: 1.2rem;
-  font-weight: bold;
-}
-
-.theme-toggle {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  padding: 8px 14px;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-}
+#memberSprite { position: absolute; image-rendering: pixelated; }
+.team-roll { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; }
+.team-roll:disabled { cursor: default; }
+.team-roll:hover:enabled { filter: brightness(1.08); }
+.team-roll:focus-visible { outline: 3px solid #b8321f; outline-offset: 3px; }
+/* 버튼 24x24 도트 안에 주사위 18x21, 바닥 그림자 24x7을 겹친다 */
+#teamDiceShadow { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(100% * 7 / 24); image-rendering: pixelated; }
+#teamDice { position: absolute; left: 12.5%; top: 0; width: 75%; height: 87.5%; transform-origin: bottom; image-rendering: pixelated; }
