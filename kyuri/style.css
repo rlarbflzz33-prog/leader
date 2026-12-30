@@ -62,19 +62,52 @@ body {
 
 .outside .island {
   position: absolute;
-  top: 0;
+  top: -24px; /* 오른쪽 끝의 잘린 고래가 화면 밖으로 나가도록 키운다 */
   left: 0;
-  height: 350px;
+  height: 374px;
 }
 
-/* 사진에서 잠수함 모양만 오려낸다 */
+/* 오른쪽에 크게 세우고, 아랫부분은 바닷물(.waves)에 잠기게 한다 */
 .outside #sub {
   position: absolute;
-  top: 125px;
+  top: 128px;
+  left: 240px;
+  width: 364px;
+  animation: sail-in 4s cubic-bezier(0.3, 0.55, 0.3, 1) both, float 3s 4s ease-in-out infinite;
+}
+
+/* 배경 그림의 바다 부분을 같은 위치에 한 번 더 겹쳐, 배가 그 물에 잠기게 한다 */
+.outside .waves {
+  position: absolute;
+  left: 0;
   right: 0;
-  width: 340px;
-  clip-path: polygon(6% 45%, 9% 33%, 14% 26%, 23% 20%, 33% 19%, 48% 21%, 62% 24%, 74% 27%, 75% 7%, 81% 2%, 89% 8%, 89% 24%, 100% 23%, 100% 78%, 78% 82%, 48% 80%, 23% 77%, 11% 70%, 6% 58%);
-  animation: sail-in 3.5s ease-out both, float 3s 3.5s ease-in-out infinite;
+  top: 318px;
+  bottom: 0;
+  /* .island 와 같은 크기(높이 374px)와 위치(top -24px) */
+  background: url("images/island.jpeg") no-repeat 0 -342px / auto 374px;
+  opacity: 0.82; /* 물속의 배가 살짝 비친다 */
+  -webkit-mask-image: linear-gradient(transparent, #000 5px);
+  mask-image: linear-gradient(transparent, #000 5px);
+}
+
+/* 노틸러스호 옆 해치에서 솟는 빛기둥 포탈 */
+#beam {
+  position: absolute;
+  left: 415px;
+  top: 171px;
+  width: 72px;
+  height: 137px; /* beam.png(76 x 144) 비율 */
+  background: url("images/beam.png") center / 100% 100% no-repeat;
+  /* 배와 함께 둥실거리고, 빛이 은은하게 깜박인다 */
+  animation: float 3s ease-in-out infinite, shimmer 0.9s ease-in-out infinite alternate;
+}
+
+#beam[hidden] {
+  display: none;
+}
+
+@keyframes shimmer {
+  from { opacity: 0.9; }
 }
 
 .inside {
@@ -94,12 +127,21 @@ body {
   width: 100%;
 }
 
+/* bridge.gif 속 원래 선장을 덮는 조각 (원본 좌표 539,281 / 74x87) */
+.room img.patch {
+  left: 377.7px;
+  top: 197.5px;
+  width: 51.9px;
+  height: 61.2px;
+}
+
 #stage[data-scene="outside"] .inside,
 #stage[data-scene="inside"] .outside {
   display: none;
 }
 
-#portal {
+#portal,
+#portal-next {
   position: absolute;
   width: 74px;
   transform: translate(-50%, -94%);
@@ -115,14 +157,10 @@ body {
 
 #pirate {
   display: block;
-  width: 84px;
-  height: 93px;
+  width: 52px; /* 캐릭터3 비율(203 x 248) */
+  height: 64px;
+  margin: 0 auto;
   transform-origin: bottom;
-}
-
-/* 걸을 때 위아래로 통통 튄다 */
-#pirate.walking {
-  animation: walk 0.18s ease-in-out infinite alternate;
 }
 
 .name-tag,
@@ -173,61 +211,165 @@ body {
   z-index: 4;
   top: 4px;
   left: 4px;
-  padding: 3px;
-  border: 1px solid #000000;
-  border-radius: 5px;
-  background: rgba(200, 208, 218, 0.92);
-  font-size: 11px;
-  font-weight: bold;
+  width: 188px;
+  padding: 2px 4px 3px;
+  border: 1px solid #e6eef8;
+  border-radius: 6px;
+  outline: 1px solid #000;
+  background: rgba(24, 34, 52, 0.93);
+  color: #fff;
+  font-size: 10px;
 }
 
-.map-name {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.world {
-  padding: 0 4px;
-  border-radius: 3px;
-  background: #e88a12;
-  color: #ffffff;
-  font-size: 9px;
-}
-
-.map-body {
-  position: relative;
+.map-title {
   display: flex;
   gap: 2px;
-  margin: 3px 0;
-  padding: 10px 4px 4px;
-  background: #27313f;
+  align-items: center;
 }
 
-.map-body i {
-  width: 30px;
-  height: 6px;
-  background: #7d8798;
+.map-title span {
+  margin-right: auto;
+  color: #ffe14d;
+  font-size: 8px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
 }
 
-.map-body i.done {
-  background: #8fd14f;
+.map-title b {
+  width: 10px;
+  border-radius: 2px;
+  background: linear-gradient(#b9e25a, #6f9d1f);
+  font-size: 8px;
+  line-height: 10px;
+  text-align: center;
 }
 
-.map-body b {
+.map-title b.wide {
+  width: auto;
+  padding: 0 3px;
+  background: linear-gradient(#7fc8f2, #2a73b8);
+}
+
+.map-info {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin: 2px 0;
+  font-weight: bold;
+  line-height: 1.25;
+}
+
+.map-info div span {
+  display: block;
+}
+
+/* 배의 해골 부분을 지역 아이콘으로 쓴다 */
+.map-icon {
+  width: 25px;
+  height: 25px;
+  border: 1px solid #fff;
+  border-radius: 3px;
+  background: #3fa9f5 url("images/ship.png") -4px -27px / 150px auto no-repeat;
+}
+
+/* 지형 축소판 */
+.map-body {
+  position: relative;
+  height: 76px;
+  overflow: hidden;
+  border: 1px solid #5b6b85;
+  background: #0d1420;
+}
+
+.map-outside,
+.map-inside {
   position: absolute;
-  bottom: 9px;
-  width: 6px;
-  height: 6px;
-  border: 1px solid #000000;
+  inset: 0;
+}
+
+.map-outside {
+  background: #10a0fd url("images/island.jpeg") left bottom / 217px auto no-repeat;
+}
+
+.mini-ship {
+  position: absolute;
+  left: 72px;
+  top: 8px;
+  width: 109px;
+  height: 88px;
+  background: url("images/ship.png") 0 0 / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent 70%);
+  mask-image: linear-gradient(#000 62%, transparent 70%);
+}
+
+/* 미니맵의 파란 점은 포탈 */
+.mini-portal {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #2f8cff;
+  transform: translateX(-50%);
+}
+
+.map-outside .mini-portal {
+  left: 135px;
+  bottom: 13px;
+}
+
+.map-inside {
+  display: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+}
+
+#stage[data-scene="inside"] .map-inside {
+  display: grid;
+}
+
+#stage[data-scene="inside"] .map-outside {
+  display: none;
+}
+
+.map-inside i {
+  border-bottom: 4px solid #7d8798;
+  background: center / cover no-repeat;
+}
+
+.map-inside i:nth-child(1) { background-image: url("images/bridge.gif"); }
+.map-inside i:nth-child(2) { background-image: url("images/corridor.jpeg"); }
+.map-inside i:nth-child(3) { background-image: url("images/cargo.jpeg"); }
+.map-inside i:nth-child(4) { background-image: url("images/dining.webp"); }
+
+.map-inside i.done {
+  border-bottom-color: #8fd14f;
+}
+
+.map-inside .mini-portal {
+  bottom: 13px;
+}
+
+/* 노란 점은 내 위치 */
+.map-body > b {
+  position: absolute;
+  bottom: 13px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #000;
   border-radius: 50%;
   background: #ffe14d;
   transform: translateX(-50%);
 }
 
+.quest {
+  display: block;
+  margin-top: 2px;
+  font-weight: bold;
+}
+
 .quest em {
-  color: #c2410c;
+  color: #ffb347;
   font-style: normal;
 }
 
@@ -436,9 +578,11 @@ button {
   }
 }
 
+/* 수평선 멀리에서 작게 나타나 앞으로 다가오며 커진다 */
 @keyframes sail-in {
-  from { transform: translateX(600px); }
-  to { transform: translateX(0); }
+  0% { transform: translate(150px, 30px) scale(0.06); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
 }
 
 @keyframes float {
@@ -449,14 +593,9 @@ button {
   from { opacity: 0; }
 }
 
-@keyframes walk {
-  from { translate: 0 0; rotate: -3deg; }
-  to { translate: 0 -5px; rotate: 3deg; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .outside #sub,
-  #pirate.walking {
+  #beam {
     animation: none;
   }
 }

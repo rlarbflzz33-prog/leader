@@ -16,41 +16,53 @@
         <div id="stage" data-scene="outside">
           <div class="outside">
             <img class="island" src="images/island.jpeg" alt="해적 섬">
-            <img id="sub" src="images/nautilus.jpeg" alt="들어오는 노틸러스호">
+            <img id="sub" src="images/ship.png" alt="들어오는 노틸러스호">
+            <div class="waves" aria-hidden="true"></div>
+            <div id="beam" role="img" aria-label="포탈" hidden></div>
           </div>
           <div class="inside" id="world">
             <div class="room" data-floor="317" style="width: 769px">
               <img src="images/bridge.gif" alt="조종실" style="height: 350px; top: 0px">
+              <img class="patch" src="images/bridge-patch.png" alt="">
             </div>
             <div class="room" data-floor="271" style="width: 761px">
               <img src="images/corridor.jpeg" alt="객실 복도" style="height: 427px; top: -41px">
             </div>
-            <div class="room" data-floor="298" style="width: 486px">
-              <img src="images/cargo.jpeg" alt="화물칸" style="height: 350px; top: 0px">
+            <div class="room" data-floor="298" style="width: 620px">
+              <img src="images/cargo.jpeg" alt="화물칸" style="height: 447px; top: -82px">
             </div>
-            <div class="room" data-floor="303" style="width: 583px">
-              <img src="images/dining.webp" alt="식당" style="height: 438px; top: -29px">
+            <div class="room" data-floor="303" style="width: 620px">
+              <img src="images/dining.webp" alt="식당" style="height: 466px; top: -50px">
             </div>
           </div>
-          <img id="portal" src="images/portal.svg" alt="포탈" hidden>
+          <img id="portal" src="images/portal.svg" alt="이전 방 포탈" hidden>
+          <img id="portal-next" src="images/portal.svg" alt="다음 방 포탈" hidden>
           <div id="hero">
             <span id="up-hint" hidden>↑ 포탈</span>
-            <img id="pirate" src="images/character.png" alt="해적 캐릭터">
+            <img id="pirate" src="images/stand.png" alt="해적 캐릭터">
             <span class="name-tag">귤</span>
             <span class="guild">☠ 팀장</span>
           </div>
           <div class="minimap">
-            <div class="map-name"><span id="map-name">해적 섬</span><b class="world">WORLD</b></div>
-            <div class="map-body"><i></i><i></i><i></i><i></i><b></b></div>
+            <div class="map-title"><span>MINI MAP</span><b aria-hidden="true">−</b><b aria-hidden="true">+</b><b aria-hidden="true">?</b><b class="wide" aria-hidden="true">WORLD</b><b class="wide" aria-hidden="true">NPC</b></div>
+            <div class="map-info">
+              <span class="map-icon" aria-hidden="true"></span>
+              <div><span>노틸러스</span><span id="map-name">노틸러스 선착장</span></div>
+            </div>
+            <div class="map-body">
+              <div class="map-outside" aria-hidden="true"><span class="mini-ship"></span><span class="mini-portal"></span></div>
+              <div class="map-inside"><i></i><i></i><i></i><i></i><span class="mini-portal" aria-hidden="true"></span><span class="mini-portal" aria-hidden="true"></span></div>
+              <b></b>
+            </div>
             <span class="quest">정보 수집 <em id="count">0</em>/4</span>
           </div>
         </div>
       </div>
 
-      <div id="dialog" role="dialog" aria-label="대화">
+      <div id="dialog" role="dialog" aria-label="대화" hidden>
         <div class="dialog-main">
           <div class="npc">
-            <img src="images/character.png" alt="">
+            <img src="images/character2.png" alt="">
             <span>김규리</span>
           </div>
           <div class="speech">

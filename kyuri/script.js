@@ -6,10 +6,12 @@ const stage = $("#stage");
 const hero = $("#hero");
 const pirate = $("#pirate");
 const portal = $("#portal");
+const nextPortal = $("#portal-next");
+const miniPortals = [...document.querySelectorAll(".map-inside .mini-portal")];
 const talk = $("#talk");
 const dialog = $("#dialog");
 const zones = [...document.querySelectorAll("[data-zone]")];
-const dots = [...document.querySelectorAll(".map-body i")];
+const dots = [...document.querySelectorAll(".map-inside i")];
 
 // 선내의 방: 이미지마다 너비와 바닥 높이가 다르다
 let edge = 0;
@@ -26,11 +28,16 @@ function roomAt(position) {
 
 // 장면별 설정: 너비, 포탈 위치, 시작 위치
 const scenes = {
-  outside: { width: VIEW, portal: 250, start: 80 },
-  inside: { width: edge, portal: 70, start: 160 },
+  outside: { width: VIEW, portal: 451, start: 170 }, // 포탈: 노틸러스호 옆 해치의 빛기둥
+  inside: { width: edge, start: 140 },
 };
 
-const floorAt = (position) => (scene === "inside" ? rooms[roomAt(position)].floor : 308);
+// 방마다 왼쪽은 이전 방(첫 방은 갑판 밖), 오른쪽은 다음 방(마지막 방은 첫 방)으로 가는 포탈
+const PORTAL_INSET = 70;
+const leftPortal = (i) => rooms[i].left + PORTAL_INSET;
+const rightPortal = (i) => rooms[i].left + rooms[i].width - PORTAL_INSET;
+
+const floorAt = (position) => (scene === "inside" ? rooms[roomAt(position)].floor : 305);
 
 let scene = "outside";
 let x = scenes.outside.start;
@@ -45,6 +52,18 @@ let last = performance.now();
 let lastShot = 0;
 const held = { left: false, right: false, down: false };
 const found = new Set();
+
+// 걷기 동작 그림 4장 (미리 불러 둔다)
+const STAND = "images/stand.png";
+const WALK = [1, 2, 3, 4].map((n) => `images/walk${n}.png`);
+WALK.forEach((path) => (new Image().src = path));
+
+// 캐릭터 움직임: 속도, 걸음 박자, 착지 눌림, 엎드림 정도, 발사 반동
+let velocity = 0;
+let step = 0;
+let squash = 0;
+let crouch = 0;
+let kick = 0;
 
 // 창 크기에 맞춰 게임 화면을 확대/축소한다
 function resize() {
@@ -66,33 +85,57 @@ function say(text) {
 function arrive() {
   if (arrived) return;
   arrived = true;
-  portal.hidden = false;
-  say("노틸러스호가 도착했어! 빛나는 포탈 앞에서 ↑ 키를 눌러 승선해.");
+  $("#beam").hidden = false;
+  // 배가 가려지지 않게 대화창은 열지 않고 채팅 줄로 알린다
+  $("#chat").textContent = "노틸러스호가 도착했어! 배 옆의 빛기둥에서 ↑ 키를 눌러 승선해.";
 }
 $("#sub").addEventListener("animationend", (event) => {
   if (event.animationName === "sail-in") arrive();
 });
-setTimeout(arrive, 4500); // 애니메이션이 꺼진 환경 대비
+setTimeout(arrive, 4200); // 애니메이션이 꺼진 환경 대비
 
 // ----- 포탈 이동 -----
+// 가까이 있는 포탈의 도착지를 돌려준다. 포탈이 없으면 null
 function nearPortal() {
-  return arrived && Math.abs(x - scenes[scene].portal) < 45;
+  if (!arrived) return null;
+  const near = (position) => Math.abs(x - position) < 45;
+
+  if (scene === "outside") {
+    return near(scenes.outside.portal) ? { scene: "inside", x: scenes.inside.start } : null;
+  }
+  const here = roomAt(x);
+  if (near(leftPortal(here))) {
+    return here === 0
+      ? { scene: "outside", x: scenes.outside.portal - 90 }
+      : { scene: "inside", x: rightPortal(here - 1) - PORTAL_INSET };
+  }
+  if (near(rightPortal(here))) {
+    return { scene: "inside", x: leftPortal((here + 1) % rooms.length) + PORTAL_INSET };
+  }
+  return null;
 }
 
 function enterPortal() {
-  if (!nearPortal() || height > 0 || stage.classList.contains("fade")) return;
+  const target = nearPortal();
+  if (!target || height > 0 || stage.classList.contains("fade")) return;
   stage.classList.add("fade");
   setTimeout(() => {
-    scene = scene === "outside" ? "inside" : "outside";
+    const changedScene = scene !== target.scene;
+    scene = target.scene;
     stage.dataset.scene = scene;
-    x = scene === "outside" ? scenes.outside.portal - 70 : scenes.inside.start;
-    camera = 0;
-    facing = 1;
-    say(
-      scene === "inside"
-        ? "여기가 내 페이지야! 오른쪽으로 걸어가며 네 구역을 모두 방문해 봐."
-        : "갑판 밖이야. 포탈에서 ↑ 키를 누르면 다시 승선할 수 있어."
-    );
+    x = target.x;
+    velocity = 0;
+    if (changedScene) {
+      facing = 1;
+      say(
+        scene === "inside"
+          ? "여기가 내 페이지야! 방 가운데로 가면 정보가 보이고, 양끝 포탈로 다른 방에 갈 수 있어."
+          : "갑판 밖이야. 배 옆의 빛기둥에서 ↑ 키를 누르면 다시 승선할 수 있어."
+      );
+      if (scene === "outside") dialog.hidden = true;
+    } else {
+      dialog.hidden = true;
+    }
     stage.classList.remove("fade");
   }, 400);
 }
@@ -128,7 +171,7 @@ $("#all").addEventListener("click", (event) => {
 // ----- 대화창 버튼 -----
 const lines = [
   "내 이름은 김규리, 별명은 귤이야. 노틸러스호의 팀장을 맡고 있어.",
-  "← → 로 걸어가면 구역마다 내 정보를 볼 수 있어.",
+  "방 끝의 포탈에서 ↑ 를 누르면 다른 방으로 갈 수 있어.",
   "내 신념은 하나야. 쪽팔리게는 살지 말자!",
   "스쿠버다이빙을 좋아해. 언젠가 같이 바닷속을 모험하자!",
 ];
@@ -146,9 +189,10 @@ function shoot() {
   const now = performance.now();
   if (now - lastShot < 250) return; // 연사 간격
   lastShot = now;
+  kick = 1;
 
-  const startX = x - camera + facing * 40;
-  const startY = floorAt(x) - height - (held.down ? 17 : 29);
+  const startX = x - camera + facing * 22;
+  const startY = floorAt(x) - height - (held.down ? 9 : 16);
   const bullet = document.createElement("span");
   bullet.className = "bullet";
   bullet.style.left = `${startX}px`;
@@ -160,38 +204,66 @@ function shoot() {
     .onfinish = () => bullet.remove();
 }
 
+// 상태에 맞춰 캐릭터의 그림과 자세를 고른다. 몸은 그대로 두고 다리만 번갈아 내딛는다
+function pose(delta) {
+  const walk = height > 0 ? 0 : Math.min(1, Math.abs(velocity) / 210);
+  step = walk ? step + delta * 9 * walk : 0;
+  squash = Math.max(0, squash - delta * 6);
+  kick = Math.max(0, kick - delta * 8);
+
+  // 점프 중에는 다리를 벌린 첫 번째 그림을 쓴다
+  const image = height > 0 ? WALK[0] : walk ? WALK[Math.floor(step) % WALK.length] : STAND;
+  if (pirate.getAttribute("src") !== image) pirate.setAttribute("src", image);
+
+  const air = height > 0 ? (Math.abs(speed) / 230) * 0.12 : 0;
+  const wide = (1 - air * 0.6) * (1 + squash * 0.16) * (1 + crouch * 0.1);
+  const tall = (1 + air) * (1 - squash * 0.2) * (1 - crouch * 0.4);
+  // 원래 그림이 왼쪽을 보고 있으므로 오른쪽(facing = 1)일 때 뒤집는다
+  pirate.style.transform = `translateX(${-facing * kick * 3}px) scale(${-facing * wide}, ${tall})`;
+}
+
 function tick(now) {
   const delta = Math.min((now - last) / 1000, 0.05);
   last = now;
-  const { width } = scenes[scene];
+  // 지금 있는 장면이나 방의 범위 (선내에서는 방 밖으로 걸어 나갈 수 없다)
+  const { left, width } = scene === "inside" ? rooms[roomAt(x)] : { left: 0, width: VIEW };
 
   const prone = held.down && height === 0; // 엎드리면 걷지 않는다
   const direction = prone ? 0 : held.right - held.left;
-  if (direction) {
-    facing = direction;
-    x = Math.min(width - 40, Math.max(40, x + direction * 210 * delta));
-  }
+  if (direction) facing = direction;
+  // 바로 최고 속도가 되지 않고, 출발할 때 빨라지고 멈출 때 살짝 미끄러진다
+  velocity += (direction * 210 - velocity) * Math.min(1, delta * 14);
+  if (prone || (!direction && Math.abs(velocity) < 5)) velocity = 0;
+  x = Math.min(left + width - 40, Math.max(left + 40, x + velocity * delta));
 
+  const airborne = height > 0;
   height = Math.max(0, height + speed * delta);
   speed = height > 0 ? speed - 720 * delta : 0;
+  if (airborne && height === 0) squash = 1; // 착지
+  crouch += ((prone ? 1 : 0) - crouch) * Math.min(1, delta * 18);
 
   const floor = floorAt(x);
-  camera = Math.min(width - VIEW, Math.max(0, x - VIEW / 2));
+  camera = left + Math.min(width - VIEW, Math.max(0, x - left - VIEW / 2));
   $("#world").style.transform = `translateX(${-camera}px)`;
   hero.style.left = `${x - camera}px`;
   hero.style.top = `${floor - height}px`;
-  pirate.style.transform = `scale(${facing}, ${prone ? 0.6 : 1})`;
-  pirate.classList.toggle("walking", direction !== 0);
+  pose(delta);
 
-  portal.hidden = !arrived;
-  portal.style.left = `${scenes[scene].portal - camera}px`;
-  portal.style.top = `${floorAt(scenes[scene].portal)}px`;
-  $("#up-hint").hidden = !nearPortal();
   const here = roomAt(x);
-  $("#map-name").textContent = scene === "inside" ? `노틸러스호 : ${["조종실", "객실 복도", "화물칸", "식당"][here]}` : "해적 섬";
+
+  // 바깥의 포탈은 #beam 이므로 선내에서만 그린다
+  [[portal, leftPortal(here)], [nextPortal, rightPortal(here)]].forEach(([element, position]) => {
+    element.hidden = scene !== "inside";
+    element.style.left = `${position - camera}px`;
+    element.style.top = `${rooms[here].floor}px`;
+  });
+  $("#up-hint").hidden = !nearPortal();
+  $("#map-name").textContent = scene === "inside" ? `${["조종실", "객실 복도", "화물칸", "식당"][here]}` : "노틸러스 선착장";
   // 미니맵은 방마다 같은 칸 너비를 쓴다
-  const progress = scene === "inside" ? (here + (x - rooms[here].left) / rooms[here].width) / rooms.length : x / width;
-  $(".map-body b").style.left = `${progress * 100}%`;
+  const onMap = (position) => (here + (position - rooms[here].left) / rooms[here].width) / rooms.length;
+  $(".map-body > b").style.left = `${(scene === "inside" ? onMap(x) : x / VIEW) * 100}%`;
+  miniPortals[0].style.left = `${onMap(leftPortal(here)) * 100}%`;
+  miniPortals[1].style.left = `${onMap(rightPortal(here)) * 100}%`;
 
   updateZone();
   requestAnimationFrame(tick);
