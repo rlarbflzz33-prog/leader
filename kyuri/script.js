@@ -210,7 +210,36 @@ function arrive() {
 $("#sub").addEventListener("animationend", (event) => {
   if (event.animationName === "sail-in") arrive();
 });
-setTimeout(arrive, 4200); // 애니메이션이 꺼진 환경 대비
+
+// ----- 입장 컷신: 메인 페이지에서 나를 눌러 들어오면 한 번 나온다 -----
+// 장면이 바뀌는 시간은 style.css 의 animation-delay 로 정한다
+const cutscene = $("#cutscene");
+
+// 화면을 지나가는 하얀 속도선
+for (let i = 0; i < 16; i++) {
+  const speedLine = document.createElement("span");
+  speedLine.style.top = `${(i * 61) % 100}%`;
+  speedLine.style.width = `${18 + ((i * 13) % 25)}vw`;
+  speedLine.style.animationDuration = `${0.3 + ((i * 7) % 5) / 14}s`;
+  speedLine.style.animationDelay = `-${((i * 11) % 10) / 14}s`;
+  $(".cut-lines").append(speedLine);
+}
+
+// 컷신 동안에는 노틸러스호를 멈춰 두었다가, 끝난 뒤에 들어오게 한다
+stage.classList.add("intro");
+let cutTimer = setTimeout(endCutscene, 3000); // 컷신이 나오는 동안에만 0이 아니다
+
+// 3초가 지나거나 건너뛰면: 하얀빛을 걷어 내고 게임을 시작한다
+function endCutscene() {
+  if (!cutTimer) return;
+  clearTimeout(cutTimer);
+  cutTimer = 0;
+  stage.classList.remove("intro");
+  setTimeout(arrive, 4200); // 애니메이션이 꺼진 환경 대비
+  cutscene.classList.add("out");
+  setTimeout(() => (cutscene.hidden = true), 600);
+}
+cutscene.addEventListener("click", endCutscene);
 
 // ----- 포탈 이동 -----
 // 가까이 있는 포탈의 도착지를 돌려준다. 포탈이 없으면 null
@@ -259,14 +288,14 @@ const npcs = [
     room: 1,
     name: "견습 마법사",
     face: "images/wizard.svg",
-    line: "안녕! 귤이 좋아하는 영화는 해리포터래. 최애 기숙사는 후플푸프! 성실함과 의리를 소중히 여기는 점이 마음에 든대.",
+    line: "쉿, 비밀 하나 알려줄게! 귤이 제일 좋아하는 영화는 해리포터야. 기숙사를 고르라면 무조건 후플푸프래. 성실하고 의리 있는 사람들이 모인 곳이라서 마음에 든대.",
   },
   {
     element: $(".chef"),
     room: 3,
     name: "판다 요리사",
     face: "images/chef-face.png",
-    line: "어서 와! 귤이 가장 좋아하는 건 스쿠버다이빙이래. 일본에서 스노클링 가이드를 했고, 스쿠버다이빙 강사래.",
+    line: "어서 와! 오늘의 특선 메뉴는 '바닷속'이야. 귤이 제일 좋아하는 건 스쿠버다이빙이래. 일본 미야코지마에서 스노클링 가이드로 일했고, 지금은 스쿠버다이빙 강사래!",
   },
 ];
 let talking = null; // 지금 말하고 있는 NPC
@@ -471,6 +500,12 @@ const moves = { ArrowLeft: "left", ArrowRight: "right", ArrowDown: "down" };
 const actions = { ArrowUp: enterPortal, Alt: jump, Control: shoot };
 
 document.addEventListener("keydown", (event) => {
+  if (cutTimer) {
+    // 컷신 중에는 Esc(건너뛰기)만 받는다
+    if (event.key === "Escape") endCutscene();
+    if (moves[event.key] || actions[event.key]) event.preventDefault();
+    return;
+  }
   if (moves[event.key]) {
     held[moves[event.key]] = true;
     event.preventDefault();

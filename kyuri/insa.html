@@ -6,6 +6,9 @@
   <title>나는 팀장입니다</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <link rel="stylesheet" href="duel.css">
+  <script src="duel.js" defer></script>
+  <script src="bgm.js" defer></script>
 </head>
 <body>
   <main class="client">
@@ -30,12 +33,14 @@
               <!-- 나무통 옆의 견습 마법사 (직접 만든 캐릭터) -->
               <button type="button" class="bulb bulb-wizard" aria-label="견습 마법사의 정보 보기"><img src="images/bulb.png" alt=""></button>
               <button type="button" class="wizard" aria-label="견습 마법사에게 말 걸기"><span class="name-tag">견습 마법사</span></button>
+              <!-- 결투장으로 가는 숨겨진 포탈 -->
+              <div class="hidden-portal" role="img" aria-label="숨겨진 포탈"><i></i><b>»</b></div>
             </div>
             <div class="room" data-floor="298" style="width: 620px">
               <img src="images/cargo.jpeg" alt="화물칸" style="height: 447px; top: -82px">
             </div>
             <div class="room" data-floor="303" style="width: 620px">
-              <img src="images/dining-clean.png" alt="식당" style="height: 466px; top: -50px">
+              <img src="images/dining-clean.png" alt="식당" style="height: 466px; top: -50px; left: -30px; width: 650px">
               <!-- 배경 그림 속 판다 요리사를 누를 수 있게 하는 투명 버튼 -->
               <button type="button" class="bulb bulb-chef" aria-label="판다 요리사의 정보 보기"><img src="images/bulb.png" alt=""></button>
               <button type="button" class="chef" aria-label="판다 요리사에게 말 걸기"></button>
@@ -122,5 +127,85 @@
       </div>
     </div>
   </main>
+
+  <footer class="credits">BGM: NECORD Music (YouTube)</footer>
+
+  <!-- 배경음악 -->
+  <aside class="bgm" aria-hidden="true">
+    <iframe id="bgm-frame" title="배경음악 플레이어" tabindex="-1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"
+      src="https://www.youtube.com/embed/7w-ENbcSuT0?enablejsapi=1&loop=1&playlist=7w-ENbcSuT0&playsinline=1"></iframe>
+    <!-- 결투장 음악 -->
+    <iframe id="bgm-duel-frame" title="결투장 음악 플레이어" tabindex="-1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"
+      src="https://www.youtube.com/embed/7mr36Tw5vco?enablejsapi=1&loop=1&playlist=7mr36Tw5vco&playsinline=1"></iframe>
+  </aside>
+
+  <!-- 페이지에 들어올 때 나오는 3초 컷신 -->
+  <div id="cutscene">
+    <div class="cut-scene" aria-hidden="true">
+      <div class="cut-sea"></div>
+      <div class="cut-lines"></div>
+      <img class="cut-ship" src="images/ship.png" alt="">
+      <div class="cut-band"><img src="images/stand.png" alt=""></div>
+    </div>
+    <div class="cut-flash" aria-hidden="true"></div>
+    <p class="cut-skip">클릭 또는 Esc: 건너뛰기</p>
+  </div>
+
+  <!-- 결투장 입장 퀴즈 -->
+  <div id="quiz" hidden>
+    <form class="quiz-window" role="dialog" aria-modal="true" aria-labelledby="quiz-text" autocomplete="off">
+      <div class="quiz-main">
+        <div class="quiz-speech">
+          <p id="quiz-text" aria-live="polite"></p>
+          <label class="quiz-slots">
+            <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+            <input id="quiz-input" type="text" aria-label="정답 4글자" spellcheck="false">
+          </label>
+        </div>
+        <div class="quiz-npc">
+          <img src="images/wizard.svg" alt="">
+          <span>견습 마법사</span>
+        </div>
+      </div>
+      <div class="quiz-buttons">
+        <button type="button" id="quiz-close">대화 그만하기</button>
+        <button type="submit">확인</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 견습 마법사와의 마법 결투 -->
+  <div id="duel" hidden>
+    <div id="duel-intro">
+      <div class="duel-circle"></div>
+      <img class="duel-face duel-wizard" src="images/wizard.svg" alt="">
+      <img class="duel-face duel-me" src="images/stand.png" alt="">
+      <div class="duel-spark"></div>
+      <p class="duel-line">견습 마법사: 내 지팡이 맛 좀 볼래? 결투다!</p>
+      <b class="duel-vs">VS</b>
+      <div class="duel-flash"></div>
+    </div>
+    <div id="duel-arena">
+      <div class="duel-board">
+        <canvas id="duel-canvas" width="620" height="350" aria-label="마법 결투"></canvas>
+        <div id="duel-result" hidden>
+          <strong id="duel-title"></strong>
+          <p id="duel-message"></p>
+          <div class="duel-pad">
+            <button type="button" id="duel-retry">다시 하기</button>
+            <button type="button" id="duel-exit">나가기</button>
+          </div>
+        </div>
+      </div>
+      <div class="duel-pad">
+        <button type="button" data-duel="left">◀</button>
+        <button type="button" data-duel="down">↓ 엎드리기</button>
+        <button type="button" data-duel="right">▶</button>
+        <button type="button" data-duel="jump">점프</button>
+        <button type="button" data-duel="attack">공격 (Ctrl)</button>
+      </div>
+      <span>← → 이동 · ↓ 엎드리기 · Alt 점프 · Ctrl 공격 · Esc 나가기</span>
+    </div>
+  </div>
 </body>
 </html>
