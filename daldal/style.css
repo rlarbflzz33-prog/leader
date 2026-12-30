@@ -1,0 +1,1185 @@
+:root {
+  --ink: #3a2218;
+  --paper: #fff6dc;
+  --px: 4px; /* 도트 한 칸의 크기 */
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  image-rendering: pixelated;
+  color: var(--ink);
+  font-family: "Galmuri11", "Malgun Gothic", sans-serif;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+
+/* 히어로: 앞에서부터 돌다리, 양옆 나무, 나뭇잎 천장, 안개 낀 버섯 숲 순서 */
+.hero {
+  position: relative;
+  overflow: hidden;
+  --ground: calc(40 * var(--px));
+  --floor: calc(var(--ground) - 4 * var(--px));
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 150px 9vw calc(var(--ground) + 24px);
+  background:
+    url("images/bridge.png") center bottom / calc(96 * var(--px)) var(--ground) repeat-x,
+    url("images/tree-left.png") left bottom var(--floor) / calc(96 * var(--px)) auto no-repeat,
+    url("images/tree-right.png") right bottom var(--floor) / calc(110 * var(--px)) auto no-repeat,
+    url("images/canopy.png") center top / calc(240 * var(--px)) auto repeat-x,
+    url("images/forest.png") center bottom var(--floor) / calc(480 * var(--px)) auto repeat-x,
+    #8fd3c8;
+}
+
+.hero-text {
+  position: relative;
+  z-index: 1;
+  /* 숲 그림 위에서도 글자가 잘 읽히도록 밝은 테두리를 두른다 */
+  text-shadow: 2px 0 #fffbe3, -2px 0 #fffbe3, 0 2px #fffbe3, 0 -2px #fffbe3, 2px 2px #fffbe3, -2px -2px #fffbe3, 2px -2px #fffbe3, -2px 2px #fffbe3;
+}
+
+h1 {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  line-height: 1.25;
+}
+
+h1 span {
+  display: block;
+}
+
+.hero-text p {
+  max-width: 22em;
+  margin: 20px 0 32px;
+  font-size: 1.15rem;
+}
+
+.cta {
+  display: inline-block;
+  padding: 14px 28px;
+  border: var(--px) solid var(--ink);
+  background: #ffb52e;
+  box-shadow: inset 0 var(--px) #ffe28a, inset 0 calc(-1 * var(--px)) #dc7f1c;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: bold;
+  text-decoration: none;
+  text-shadow: none;
+}
+
+.cta:hover {
+  background: #ffc956;
+}
+
+.cta:active {
+  transform: translateY(var(--px));
+}
+
+.cta:focus-visible {
+  outline: var(--px) solid #ffffff;
+  outline-offset: var(--px);
+}
+
+/* 장면: 캐릭터, 간판, 화살은 모두 돌다리 위에 놓인다 */
+.actor,
+.sign {
+  position: absolute;
+  bottom: calc(var(--ground) - 8 * var(--px));
+  image-rendering: pixelated;
+}
+
+.actor {
+  left: 35%;
+  width: calc(120 * var(--px));
+  height: calc(84 * var(--px));
+  pointer-events: none;
+}
+
+.actor img,
+.cheetah {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cheetah,
+.hunter-ride,
+.bolt {
+  visibility: hidden;
+}
+
+/* 달리는 동작 2장을 번갈아 보여 준다 */
+.cheetah {
+  background: url("images/cheetah.png") 0 0 / 200% 100% no-repeat;
+}
+
+.actor.running .cheetah {
+  animation: gallop 0.24s steps(1) infinite;
+}
+
+@keyframes gallop {
+  50% { background-position-x: 100%; }
+}
+
+.hunter-stand {
+  animation: breathe 1s steps(1) infinite;
+}
+
+@keyframes breathe {
+  50% { transform: translateY(calc(-1 * var(--px))); }
+}
+
+.sign {
+  right: 3%;
+  width: calc(64 * var(--px));
+  height: calc(79 * var(--px));
+  background: url("images/sign.png") center / 100% 100% no-repeat;
+  color: var(--ink);
+  text-decoration: none;
+  font: bold calc(7 * var(--px)) / 1 "Galmuri11", "Malgun Gothic", sans-serif;
+  cursor: pointer;
+}
+
+.sign:hover {
+  filter: brightness(1.08);
+}
+
+.sign:focus-visible {
+  outline: var(--px) solid #ffffff;
+}
+
+.sign-text {
+  position: absolute;
+  top: 12.7%;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 98%;
+  height: 19%;
+}
+
+.sign-hint {
+  position: absolute;
+  bottom: 102%;
+  left: 50%;
+  padding: 6px 10px;
+  border: 3px solid var(--ink);
+  background: #ffb52e;
+  font-size: 1rem;
+  white-space: nowrap;
+  translate: -50% 0;
+  animation: hint 0.8s steps(1) infinite;
+}
+
+@keyframes hint {
+  50% { transform: translateY(-6px); }
+}
+
+.bolt {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: calc(32 * var(--px));
+  height: calc(10 * var(--px));
+  /* 화살촉 끝을 기준으로 위치와 각도를 정한다 */
+  transform-origin: 100% 50%;
+  image-rendering: pixelated;
+}
+
+/* 자기소개 페이지 (about.html) */
+.about {
+  --px: 3px;
+  min-height: 100vh;
+  padding: 120px max(24px, 50vw - 560px) 64px;
+}
+
+/* 밤의 요정 숲: 스크롤해도 화면에 고정된다. 앞에서부터 물결, 양옆 나무, 나뭇잎 천장, 먼 숲 순서 */
+.night::before {
+  --px: 4px;
+  --water: calc(48 * var(--px));
+  --shore: calc(var(--water) - 6 * var(--px));
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background:
+    url("images/night-water.png") center bottom / calc(192 * var(--px)) var(--water) repeat-x,
+    url("images/night-left.png") left bottom var(--shore) / calc(120 * var(--px)) auto no-repeat,
+    url("images/night-right.png") right bottom var(--shore) / calc(120 * var(--px)) auto no-repeat,
+    url("images/night-canopy.png") center top / calc(240 * var(--px)) auto repeat-x,
+    url("images/night-forest.png") center bottom var(--shore) / calc(480 * var(--px)) auto repeat-x,
+    #081a36;
+  image-rendering: pixelated;
+}
+
+.about-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.about-header h1 {
+  padding: 8px 20px;
+  border: var(--px) solid var(--ink);
+  background: var(--paper);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+.about-top {
+  display: grid;
+  grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.about h2 {
+  padding: 10px 20px;
+  border: var(--px) solid var(--ink);
+  background: #8fd43f;
+  font-size: 1.25rem;
+}
+
+.hobby-title small {
+  margin-left: 12px;
+  font-size: 0.85rem;
+  font-weight: normal;
+}
+
+/* 자기소개 아이템 창 */
+.inventory {
+  padding: 6px;
+  border: var(--px) solid var(--ink);
+  background: #e9edf2;
+  box-shadow: inset 0 0 0 var(--px) #ffffff, 0 6px 0 rgba(58, 34, 24, 0.35);
+}
+
+.about .inventory h2 {
+  margin: 0;
+  padding: 6px 14px;
+  border: 0;
+  background: linear-gradient(#5aa9dc 50%, #3d8cc4 50%);
+  color: #ffffff;
+  font-size: 1.1rem;
+  text-shadow: 2px 2px 0 #1f4f78;
+}
+
+.tabs {
+  display: flex;
+  gap: 3px;
+  padding: 10px 8px 0;
+}
+
+.tabs span {
+  flex: 1;
+  padding: 3px 0;
+  border: 2px solid #8a97a6;
+  border-bottom: 0;
+  background: #c3ccd6;
+  color: #596675;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.tabs .active {
+  border-color: var(--ink);
+  background: #ffb52e;
+  color: var(--ink);
+  font-weight: bold;
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0 8px;
+  padding: 8px;
+  border: 2px solid var(--ink);
+  background: #aab6c3;
+  list-style: none;
+}
+
+.slot {
+  position: relative;
+  aspect-ratio: 1;
+  border: 2px solid #7f8c9b;
+  background: #f7f9fb;
+  box-shadow: inset 3px 3px 0 #d5dde5;
+}
+
+.slot button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.slot button:hover,
+.slot button:focus-visible {
+  outline: var(--px) solid #ffb52e;
+  background: #fff0c2;
+}
+
+.slot img {
+  width: 88px;
+  max-width: 92%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(280px, 100vw - 160px);
+  padding: 10px 12px;
+  border: 2px solid #ffffff;
+  outline: 2px solid #14233a;
+  background: rgba(20, 35, 58, 0.94);
+  color: #ffffff;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 오른쪽 두 칸은 화면 밖으로 나가지 않게 왼쪽으로 펼친다 */
+.slot:nth-child(4n + 3) .tooltip,
+.slot:nth-child(4n) .tooltip {
+  right: 0;
+  left: auto;
+}
+
+.slot:hover .tooltip,
+.slot:focus-within .tooltip,
+.goods-item:hover .tooltip,
+.goods-item:has(:focus-visible) .tooltip {
+  visibility: visible;
+}
+
+/* 다른 아이템을 가리키면 눌러 둔 아이템의 툴팁은 숨긴다 */
+.slots:has(.slot:hover) .slot:not(:hover) .tooltip {
+  visibility: hidden;
+}
+
+.tooltip strong {
+  display: block;
+  padding-bottom: 6px;
+  border-bottom: 2px dashed #6f86a8;
+  color: #ffd75a;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.tooltip-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.tooltip-body img {
+  flex: none;
+  width: 48px;
+  padding: 2px;
+  background: #e9edf2;
+}
+
+.tooltip-body p {
+  font-size: 0.9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.inventory-hint {
+  padding: 8px;
+  color: #465464;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* 관심 있는 것 상점 창 */
+.shop-top {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 10px 8px;
+}
+
+/* 뒤에서부터 진열장, 상인, 천막과 계산대 순서로 겹친다 */
+.stall {
+  position: relative;
+  flex: none;
+  width: calc(104 * var(--px));
+  aspect-ratio: 104 / 64;
+  overflow: hidden;
+  background: url("images/stall-back.png") center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.stall img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.keeper {
+  animation: keeper 1.2s steps(1) infinite;
+}
+
+@keyframes keeper {
+  50% { transform: translateY(1.5625%); } /* 도트 한 칸 */
+}
+
+/* 상인의 말풍선 */
+.shop-message {
+  position: relative;
+  flex: 1;
+  padding: 12px 14px;
+  border: var(--px) solid var(--ink);
+  background: #ffffff;
+  font-size: 1rem;
+}
+
+.shop-message::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 8px);
+  left: -11px;
+  width: 16px;
+  height: 16px;
+  border: solid var(--ink);
+  border-width: 0 0 var(--px) var(--px);
+  background: #ffffff;
+  transform: rotate(45deg);
+}
+
+.goods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 8px;
+  list-style: none;
+}
+
+.goods-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 74px;
+  padding: 8px;
+  border: 2px solid #7f8c9b;
+  background: #f7f9fb;
+}
+
+.goods-item:hover {
+  border-color: #dc7f1c;
+  background: #fff0c2;
+}
+
+.goods-icon {
+  flex: none;
+  width: 55px;
+  height: 55px;
+  image-rendering: pixelated;
+}
+
+.goods-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.goods-info h3,
+.bag h3 {
+  font-size: 1rem;
+}
+
+.price {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.9rem;
+}
+
+.price::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: url("images/meso.png") center / contain no-repeat;
+  image-rendering: pixelated;
+}
+
+.buy {
+  flex: none;
+  padding: 8px 12px;
+  border: var(--px) solid var(--ink);
+  background: #ffb52e;
+  box-shadow: inset 0 var(--px) #ffe28a, inset 0 calc(-1 * var(--px)) #dc7f1c;
+  color: var(--ink);
+  font: bold 0.95rem/1.2 "Galmuri11", "Malgun Gothic", sans-serif;
+  cursor: pointer;
+}
+
+.buy:hover {
+  background: #ffc956;
+}
+
+.buy:active {
+  transform: translateY(2px);
+}
+
+.buy:focus-visible {
+  outline: var(--px) solid #2f7fc4;
+}
+
+.buy[aria-disabled="true"] {
+  border-color: #8a97a6;
+  background: #d5dde5;
+  box-shadow: none;
+  color: #596675;
+  cursor: default;
+}
+
+.bag {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin: 12px 8px 8px;
+}
+
+.bag .slots {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(8, 1fr);
+  width: 100%;
+  margin: 6px 0 0;
+}
+
+/* 8칸 한 줄에서는 오른쪽 네 칸의 툴팁을 왼쪽으로 펼친다 */
+.bag .slot:nth-child(-n + 4) .tooltip {
+  right: auto;
+  left: 0;
+}
+
+.bag .slot:nth-child(n + 5) .tooltip {
+  right: 0;
+  left: auto;
+}
+
+.slot.bought button {
+  animation: bought 0.3s steps(4);
+}
+
+@keyframes bought {
+  from { transform: translateY(-40px) scale(1.4); opacity: 0; }
+}
+
+/* 과녁 카드 */
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 56px 20px;
+  margin: 32px 0 72px;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  flex: 0 1 265px;
+  padding: 32px 12px 24px;
+  border: var(--px) solid var(--ink);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 calc(2 * var(--px)) #d99a5e, inset 0 0 0 calc(3 * var(--px)) #8c4f2b;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* 과녁판을 받치는 나무 다리 */
+.card::before,
+.card::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: calc(6 * var(--px));
+  height: 30px;
+  border: var(--px) solid var(--ink);
+  background: #8c4f2b;
+}
+
+.card::before {
+  left: 18%;
+}
+
+.card::after {
+  right: 18%;
+}
+
+.target {
+  position: relative;
+  width: calc(76 * var(--px));
+  max-width: 100%;
+  aspect-ratio: 1;
+  margin: 0 auto 16px;
+  transform-style: preserve-3d;
+  transition: transform 0.6s;
+}
+
+/* 마우스를 올리면 과녁이 돌아가며 뒷면의 그림이 나온다 */
+.card:hover .target,
+.card:focus .target {
+  transform: rotateY(180deg);
+}
+
+.target-front,
+.target-back {
+  position: absolute;
+  inset: 0;
+  background: url("images/target.png") center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  backface-visibility: hidden;
+}
+
+.target-back {
+  display: grid;
+  place-items: center;
+  background-image: url("images/target-back.png");
+  transform: rotateY(180deg);
+}
+
+.target-back img {
+  width: 58%;
+  height: auto;
+}
+
+/* 과녁에 꽂힌 화살 */
+.target-front::after {
+  content: "";
+  position: absolute;
+  left: 56%;
+  top: 4%;
+  width: calc(31 * var(--px));
+  height: calc(32 * var(--px));
+  background: url("images/arrow.png") center / 100% 100% no-repeat;
+}
+
+.card:focus-visible {
+  outline: var(--px) solid #ffb52e;
+}
+
+.card h3 {
+  font-size: 1.2rem;
+}
+
+.about-top + h2 {
+  margin-top: 32px;
+}
+
+/* 취미 캐러셀 */
+.carousel {
+  --show: 3; /* 한 번에 보이는 과녁 수 */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 32px 0 8px;
+}
+
+/* 오른쪽 18px은 과녁 밖으로 나온 화살 깃, 아래 36px은 다리가 보일 자리 */
+.carousel-view {
+  width: calc(var(--show) * 285px - 2px);
+  max-width: 100%;
+  padding: 0 18px 36px 0;
+  overflow: hidden;
+}
+
+.carousel .cards {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  margin: 0;
+}
+
+.carousel .card {
+  flex: none;
+  width: 265px;
+}
+
+.carousel-button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 56px;
+  border: var(--px) solid var(--ink);
+  background: #ffb52e;
+  box-shadow: inset 0 var(--px) #ffe28a, inset 0 calc(-1 * var(--px)) #dc7f1c;
+  cursor: pointer;
+}
+
+.carousel-button::before {
+  content: "";
+  width: 12px;
+  height: 21px;
+  background: var(--ink);
+  clip-path: polygon(0 0, 25% 0, 25% 14.3%, 50% 14.3%, 50% 28.6%, 75% 28.6%, 75% 42.9%, 100% 42.9%, 100% 57.1%, 75% 57.1%, 75% 71.4%, 50% 71.4%, 50% 85.7%, 25% 85.7%, 25% 100%, 0 100%);
+}
+
+.carousel-button.prev::before {
+  transform: scaleX(-1);
+}
+
+.carousel-button:hover {
+  background: #ffc956;
+}
+
+.carousel-button:active {
+  transform: translateY(var(--px));
+}
+
+.carousel-button:focus-visible {
+  outline: var(--px) solid #ffffff;
+  outline-offset: var(--px);
+}
+
+/* 간판을 누르면: 스킬 장면. JS가 dash → cutin → charge → fire → claw → flash 클래스를 차례로 붙인다 */
+.skill {
+  --px: 6px;
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  overflow: hidden;
+  background: #081a36;
+  visibility: hidden;
+  cursor: pointer;
+}
+
+.skill.dash {
+  visibility: visible;
+}
+
+.skill img,
+.skill div {
+  image-rendering: pixelated;
+}
+
+.skill-scene,
+.skill-bg,
+.skill-lines,
+.skill-flash {
+  position: absolute;
+  inset: 0;
+}
+
+/* 흔들릴 때 가장자리가 비치지 않도록 조금 크게 둔다 */
+.skill-scene {
+  inset: calc(-1 * var(--px));
+}
+
+/* 숲과 땅이 뒤로 빠르게 지나가 달리는 것처럼 보인다 */
+.skill-bg {
+  /* 세로로 긴 화면에서도 숲이 위까지 차도록 도트를 키운다 */
+  --tree: max(var(--px), 100vh / 230);
+  background: url("images/night-forest.png") 0 100% / calc(480 * var(--tree)) auto repeat-x;
+}
+
+.skill-ground {
+  position: absolute;
+  inset: auto 0 0;
+  height: 20%;
+  border-top: var(--px) solid #8fdc62;
+  background: repeating-linear-gradient(90deg, #2c7440 0 calc(20 * var(--px)), #235f3a calc(20 * var(--px)) calc(32 * var(--px)), #35864a calc(32 * var(--px)) calc(40 * var(--px)));
+}
+
+.skill-lines {
+  background:
+    linear-gradient(90deg, transparent, #c4f3ff) 0 14% / 45% var(--px) repeat-x,
+    linear-gradient(90deg, transparent, #3fb4ff) 30% 27% / 70% calc(2 * var(--px)) repeat-x,
+    linear-gradient(90deg, transparent, #ffffff) 60% 45% / 35% var(--px) repeat-x,
+    linear-gradient(90deg, transparent, #3fb4ff) 10% 66% / 55% var(--px) repeat-x,
+    linear-gradient(90deg, transparent, #c4f3ff) 80% 86% / 60% calc(2 * var(--px)) repeat-x;
+}
+
+.skill.dash .skill-bg {
+  animation: skill-bg 1.4s linear infinite;
+}
+
+.skill.dash .skill-ground {
+  animation: skill-ground 0.25s steps(5) infinite;
+}
+
+.skill.dash .skill-lines {
+  animation: skill-lines 0.5s linear infinite;
+}
+
+@keyframes skill-bg {
+  to { background-position-x: calc(-480 * var(--tree)); }
+}
+
+@keyframes skill-ground {
+  to { background-position-x: calc(-40 * var(--px)); }
+}
+
+@keyframes skill-lines {
+  to { background-position-x: -45vw, -70vw, -35vw, -55vw, -60vw; }
+}
+
+.skill-actor {
+  position: absolute;
+  bottom: calc(20% - 8 * var(--px));
+  left: 8%;
+  width: calc(120 * var(--px));
+  height: calc(84 * var(--px));
+}
+
+.skill.dash .skill-actor {
+  animation: skill-dash 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+@keyframes skill-dash {
+  from { transform: translateX(-120vw); }
+}
+
+.skill-cheetah,
+.skill-actor > img:first-of-type {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.skill-cheetah {
+  background: url("images/cheetah.png") 0 0 / 200% 100% no-repeat;
+  animation: gallop 0.24s steps(1) infinite;
+}
+
+/* 황금 톱니 마법진: 석궁 앞에서 돌며 커진다 */
+.skill-gear {
+  position: absolute;
+  top: 34%;
+  left: 100%;
+  width: calc(96 * var(--px));
+  height: auto;
+  translate: -50% -50%;
+  scale: 0;
+  filter: drop-shadow(0 0 calc(3 * var(--px)) #ffb52e);
+}
+
+.skill-gear.small {
+  top: 84%;
+  left: 136%;
+  width: calc(48 * var(--px));
+}
+
+.skill.charge .skill-gear {
+  scale: 1;
+  transition: scale 0.45s cubic-bezier(0.3, 1.6, 0.6, 1);
+  animation: skill-spin 1.2s steps(24) infinite;
+}
+
+.skill.charge .skill-gear.small {
+  transition-delay: 0.15s;
+  animation-direction: reverse;
+}
+
+@keyframes skill-spin {
+  to { transform: rotate(360deg); }
+}
+
+.skill-beam {
+  position: absolute;
+  top: 34%;
+  left: 100%;
+  width: 200vw;
+  height: calc(34 * var(--px));
+  translate: 0 -50%;
+  background: linear-gradient(transparent, #e88a14 0 12%, #ffc22e 12% 26%, #fff0a0 26% 38%, #ffffff 38% 62%, #fff0a0 62% 74%, #ffc22e 74% 88%, #e88a14 88%);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.skill.fire .skill-beam {
+  transform: none;
+  transition: transform 0.16s steps(4);
+}
+
+.skill.fire .skill-scene {
+  animation: skill-shake 0.12s steps(1) 5;
+}
+
+@keyframes skill-shake {
+  25% { transform: translate(var(--px), calc(-1 * var(--px))); }
+  50% { transform: translate(calc(-1 * var(--px)), var(--px)); }
+  75% { transform: translate(var(--px), var(--px)); }
+}
+
+.skill-claw {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: inset(0 0 100%);
+}
+
+.skill.claw .skill-claw {
+  clip-path: inset(0);
+  transition: clip-path 0.2s steps(6);
+}
+
+/* 눈매 클로즈업 띠 */
+.skill-cutin {
+  position: absolute;
+  inset: 50% 0 auto;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-block: var(--px) solid #ffd75a;
+  background: #ffe0c4;
+  transform: translateY(-50%) scaleY(0);
+}
+
+.skill-cutin img {
+  width: 100%;
+  height: auto;
+  max-height: 46vh;
+  object-fit: cover;
+}
+
+.skill.cutin:not(.charge) .skill-cutin {
+  transform: translateY(-50%);
+  transition: transform 0.14s steps(4);
+}
+
+.skill.cutin .skill-cutin img {
+  animation: skill-zoom 0.7s linear forwards;
+}
+
+@keyframes skill-zoom {
+  to { transform: scale(1.1); }
+}
+
+.skill-flash {
+  background: #ffffff;
+  opacity: 0;
+}
+
+.skill.flash .skill-flash {
+  opacity: 1;
+  transition: opacity 0.35s;
+}
+
+/* 처음으로: 밤 숲의 돌다리 위를 치타를 타고 달리는 장면 */
+.hero.ride {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  background:
+    url("images/bridge.png") center bottom / calc(96 * var(--px)) var(--ground) repeat-x,
+    url("images/night-left.png") left bottom var(--floor) / calc(120 * var(--px)) auto no-repeat,
+    url("images/night-right.png") right bottom var(--floor) / calc(120 * var(--px)) auto no-repeat,
+    url("images/night-canopy.png") center top / calc(240 * var(--px)) auto repeat-x,
+    url("images/night-forest.png") center bottom var(--floor) / calc(480 * max(var(--px), 100vh / 230)) auto repeat-x,
+    #081a36;
+  image-rendering: pixelated;
+  opacity: 0;
+  visibility: hidden;
+  cursor: pointer;
+}
+
+.hero.ride.playing {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s steps(5);
+}
+
+/* 왼쪽 글자가 없는 장면이라 캐릭터를 왼쪽에 세워 길게 달리게 한다 */
+.ride .actor {
+  left: 6%;
+}
+
+.ride .sign {
+  cursor: pointer;
+}
+
+/* 스킬 장면을 거쳐 들어온 자기소개 페이지는 하얀빛이 걷히며 나타난다 */
+.arrive::after {
+  content: "";
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  background: #ffffff;
+  pointer-events: none;
+  animation: arrive 0.7s forwards;
+}
+
+@keyframes arrive {
+  to { opacity: 0; }
+}
+
+/* 버튼을 옆에 둘 자리가 없으면 과녁 아래로 내린다 */
+@media (max-width: 1040px) {
+  .carousel {
+    display: grid;
+    grid-template-columns: auto auto;
+  }
+
+  .carousel-view {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  .carousel-button.prev {
+    justify-self: end;
+  }
+}
+
+@media (max-width: 940px) {
+  .carousel {
+    --show: 2;
+  }
+}
+
+@media (max-width: 660px) {
+  .carousel {
+    --show: 1;
+  }
+}
+
+/* 글자와 겹치는 폭에서는 왼쪽 나무를 빼고 도트를 줄인다 */
+@media (max-width: 1240px) {
+  .hero {
+    --px: 3px;
+    background-size: calc(96 * var(--px)) var(--ground), 0 0, calc(110 * var(--px)) auto, calc(240 * var(--px)) auto, calc(480 * var(--px)) auto, auto;
+  }
+}
+
+/* 좁은 화면에서는 글자를 위에, 장면을 아래에 둔다 */
+@media (max-width: 960px) {
+  .hero {
+    align-items: flex-start;
+    padding: 96px 24px calc(var(--ground) + 70 * var(--px));
+    background-size: calc(96 * var(--px)) var(--ground), 0 0, 0 0, 480px auto, 1440px auto, auto;
+  }
+
+  .actor {
+    left: 4%;
+  }
+}
+
+@media (max-width: 1100px) {
+  .about-top {
+    grid-template-columns: minmax(0, 620px);
+    justify-content: center;
+  }
+}
+
+@media (max-width: 960px) {
+  .skill {
+    --px: 4px;
+  }
+
+  .night::before {
+    --px: 3px;
+  }
+}
+
+@media (max-width: 660px) {
+  .skill {
+    --px: 2.5px;
+  }
+
+  /* 좁은 화면에서는 양옆 나무가 화면을 다 가리므로 뺀다 */
+  .night::before {
+    background-size: calc(192 * var(--px)) var(--water), 0 0, 0 0, calc(240 * var(--px)) auto, calc(480 * var(--px)) auto, auto;
+  }
+
+  .hero {
+    --px: 2px;
+    padding-bottom: calc(var(--ground) + 96 * var(--px));
+  }
+
+  .actor,
+  .ride .actor {
+    left: -16px;
+  }
+
+  .hero.ride {
+    background-size: calc(96 * var(--px)) var(--ground), 0 0, 0 0, 480px auto, calc(480 * max(var(--px), 100vh / 230)) auto, auto;
+  }
+
+  .shop-top {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .stall {
+    width: min(100%, 104 * var(--px));
+  }
+
+  .shop-message {
+    width: 100%;
+  }
+
+  .shop-message::before {
+    top: -11px;
+    left: calc(50% - 8px);
+    transform: rotate(135deg);
+  }
+
+  .goods {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bag .slots {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .bag .slot:nth-child(4n + 1) .tooltip,
+  .bag .slot:nth-child(4n + 2) .tooltip {
+    right: auto;
+    left: 0;
+  }
+
+  .bag .slot:nth-child(4n + 3) .tooltip,
+  .bag .slot:nth-child(4n) .tooltip {
+    right: 0;
+    left: auto;
+  }
+
+  .hobby-title small {
+    display: block;
+    margin-left: 0;
+  }
+
+  .about {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hunter-stand,
+  .sign-hint,
+  .keeper,
+  .slot.bought button {
+    animation: none;
+  }
+
+  .target {
+    transition: none;
+  }
+}
