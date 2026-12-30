@@ -4,9 +4,120 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>인삿말</title>
+  <style>
+    @font-face {
+      font-family: 'Maplestory';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFLight.woff') format('woff');
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Maplestory';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFBold.woff') format('woff');
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #2b3440; background: #3a2417; font-family: 'Maplestory', 'Malgun Gothic', sans-serif; word-break: keep-all; }
+
+    /* 페이지 전체 배경: bg.js가 그리는 픽셀아트. 스크롤해도 고정 */
+    #bg { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; image-rendering: pixelated; }
+
+    /* 게임 속 NPC 대화창. 모든 섹션이 같은 자리에 뜬다 */
+    section { min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; justify-content: center; padding: 24px 20px clamp(24px, 7vh, 72px); }
+    .dialog { position: relative; width: min(860px, 100%); padding: 8px; background: #8fb0c9; border: 2px solid #2f4a60; border-radius: 12px; box-shadow: inset 0 0 0 2px #d3e4f0, 0 10px 28px rgb(0 0 0 / 45%); }
+    section[hidden] { display: none; }
+    .dialog:focus { outline: none; }
+    .dialog-body { padding: clamp(24px, 4vw, 40px); padding-bottom: 40px; background: #fff; border: 1px solid #5f8199; border-radius: 6px; }
+    .dialog p { margin: 0; font-size: clamp(16px, 1.6vw, 18px); line-height: 1.6; }
+    .dialog h1 { margin: 12px 0 16px; font-size: clamp(26px, 4.2vw, 42px); line-height: 1.35; text-wrap: balance; }
+    .dialog em { font-style: normal; color: #c84a00; }
+
+    /* 글상자 오른쪽 아래의 안쪽 여백(40px) 위에 띄워서 내용을 밀어내지 않는다 */
+    .nav { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 8px; }
+    .nav a { padding: 4px 12px; font-size: 13px; line-height: 16px; color: #fff; background: #3d7a1e; border: 2px solid #24500f; border-radius: 6px; box-shadow: inset 0 1px 0 #8cc65f; font-weight: 700; text-decoration: none; }
+    .nav a:hover { background: #336818; }
+    .nav a:focus-visible { outline: 3px solid #c84a00; outline-offset: 3px; }
+
+    /* 자기소개: 주제마다 대화창 하나 */
+    .dialog h2 { margin: 0; padding: 4px 12px 10px; font-size: 22px; color: #16283a; }
+    .dialog .answer { font-size: clamp(22px, 3vw, 30px); font-weight: 700; line-height: 1.4; }
+    .profile { margin: 0; }
+    .profile div { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #d5e0e8; }
+    .profile div:first-child { padding-top: 0; }
+    .profile dt { flex: 0 0 52px; font-weight: 700; color: #45667e; }
+    .profile dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+    .profile a { color: inherit; text-decoration: none; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .dialog { animation: open 0.4s ease-out; }
+      @keyframes open { from { opacity: 0; transform: translateY(16px); } }
+    }
+  </style>
 </head>
 <body>
-  <h1>안녕하세요, 이호준입니다.</h1>
-  <p>만나서 반갑습니다. 잘 부탁드립니다!</p>
+
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <section id="hero">
+    <div class="dialog" tabindex="-1">
+      <div class="dialog-body">
+        <p>안녕하세요, 이호준입니다.</p>
+        <h1>브랜드를 마법처럼 변화시키는 <em>마케터</em>로 전직중이에요</h1>
+        <p>만나서 반갑습니다. 잘 부탁드립니다!</p>
+        <div class="nav"><a href="#about">다음</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="dialog" tabindex="-1">
+      <h2>자기소개</h2>
+      <div class="dialog-body">
+        <dl class="profile">
+          <div><dt>이름</dt><dd>이호준</dd></div>
+          <div><dt>성별</dt><dd>남</dd></div>
+          <div><dt>나이</dt><dd>97년생</dd></div>
+          <div><dt>이메일</dt><dd><a href="mailto:ghwns665@naver.com">ghwns665@naver.com</a></dd></div>
+          <div><dt>연락처</dt><dd><a href="tel:010-9977-3743">010-9977-3743</a></dd></div>
+        </dl>
+        <div class="nav"><a href="#hero">이전</a><a href="#likes">다음</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="likes">
+    <div class="dialog" tabindex="-1">
+      <h2>좋아하는 것들</h2>
+      <div class="dialog-body">
+        <p class="answer">고양이, 게임</p>
+        <div class="nav"><a href="#about">이전</a><a href="#interests">다음</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="interests">
+    <div class="dialog" tabindex="-1">
+      <h2>관심 있는 분야 및 흥미로운 주제</h2>
+      <div class="dialog-body">
+        <p class="answer">코딩, 마케팅, AI 활용</p>
+        <div class="nav"><a href="#likes">이전</a><a href="#dream">다음</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dream">
+    <div class="dialog" tabindex="-1">
+      <h2>장래희망</h2>
+      <div class="dialog-body">
+        <p class="answer">브랜드를 이끌어가는 브랜드 마케터</p>
+        <div class="nav"><a href="#interests">이전</a><a href="#hero">처음으로 돌아가기</a></div>
+      </div>
+    </div>
+  </section>
+
+  <script src="bg.js"></script>
+  <script src="dialog.js"></script>
 </body>
 </html>
