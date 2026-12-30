@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PYO의 커닝시티</title>
+  <meta name="description" content="도트 그래픽 커닝시티를 돌아다니며 알아보는 PYO 소개 페이지">
+  <link rel="stylesheet" href="style.css">
+  <script src="data.js" defer></script>
+  <script src="pbr.js" defer></script>
+  <script src="art.js" defer></script>
+  <script src="people.js" defer></script>
+  <script src="music.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <canvas id="back" aria-hidden="true"></canvas>
+  <canvas id="posters" aria-hidden="true"></canvas>
+  <canvas id="game" role="img" aria-label="커닝시티를 돌아다니는 도트 게임 화면. 모든 소개 내용은 아래 메뉴 버튼으로도 볼 수 있습니다."></canvas>
+
+  <!-- 시작 화면 -->
+  <section id="title" class="title">
+    <div class="title-card">
+      <canvas id="title-hero" class="sprite" width="42" height="68" role="img" aria-label="토벤머리를 한 초보자 도트 캐릭터"></canvas>
+      <div>
+        <p class="title-sub">초보자, 수배범 PYO를 쫓다</p>
+        <h1 aria-label="PYO의 커닝시티"><span aria-hidden="true"><i style="--i:0">P</i><i style="--i:1">Y</i><i style="--i:2">O</i><i style="--i:3">의</i><br><i style="--i:4">커</i><i style="--i:5">닝</i><i style="--i:6">시</i><i style="--i:7">티</i></span></h1>
+        <button type="button" id="start" class="btn gold">게임 시작</button>
+        <dl class="title-keys keyboard">
+          <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>움직이기</dd>
+          <dt><kbd>↑</kbd></dt><dd>대화</dd>
+          <dt><kbd>Shift</kbd></dt><dd>표창 던지기</dd>
+          <dt><kbd>Space</kbd></dt><dd>점프 (공중에서 한 번 더 누르면 이단 점프)</dd>
+        </dl>
+        <p class="title-keys touch">아래 버튼으로 움직이고 대화해요<br>점프를 두 번 누르면 이단 점프!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 지도와 퀘스트: 끌어서 옮길 수 있다 -->
+  <aside id="map" class="map" tabindex="0" aria-label="지도와 퀘스트. 끌거나 방향키로 옮길 수 있습니다" hidden>
+    <div class="map-head"><span class="grip" aria-hidden="true"></span><strong id="map-name">커닝시티</strong><button type="button" id="map-fold" aria-label="지도 접기" aria-expanded="true">−</button></div>
+    <div class="map-body">
+      <canvas id="minimap" width="150" height="30" aria-hidden="true"></canvas>
+      <div id="clues" class="clues"></div>
+      <ul id="quests" class="quests"></ul>
+    </div>
+  </aside>
+  <button type="button" id="sound" class="btn sound" hidden>소리 켬</button>
+
+  <!-- 터치 조작 -->
+  <div id="pad" class="pad" hidden>
+    <button type="button" data-key="left" aria-label="왼쪽">◀</button>
+    <button type="button" data-key="right" aria-label="오른쪽">▶</button>
+    <span></span>
+    <button type="button" data-key="talk" aria-label="대화하기">대화</button>
+    <button type="button" data-key="throw" aria-label="표창 던지기">표창</button>
+    <button type="button" data-key="jump" aria-label="점프">점프</button>
+  </div>
+
+  <!-- 하단 상태바 -->
+  <footer id="hud" class="hud" hidden>
+    <div class="who"><span id="hud-level"></span><span id="hud-job"></span><em id="hud-meso"></em></div>
+    <div class="exp">
+      <span id="exp-text"></span>
+      <div class="bar"><i id="exp-bar"></i></div>
+    </div>
+    <nav id="menu" class="menu" aria-label="소개 메뉴"></nav>
+  </footer>
+
+  <!-- 소개 창 -->
+  <dialog id="win" class="win" aria-labelledby="win-title">
+    <div id="win-head" class="win-head">
+      <h2 id="win-title"></h2>
+      <button type="button" id="win-close" aria-label="창 닫기">✕</button>
+    </div>
+    <div id="win-body" class="win-body"></div>
+  </dialog>
+
+  <!-- 전직 후 결과 화면 -->
+  <section id="ending" class="ending" aria-labelledby="ending-title" hidden>
+    <div class="ending-card">
+      <header>
+        <canvas id="ending-hero" class="sprite" width="64" height="70" role="img" aria-label="그믐밤 세트를 입고 도적으로 전직한 도트 캐릭터"></canvas>
+        <div>
+          <p>전직 완료</p>
+          <h2 id="ending-title" tabindex="-1">초보자, 도적이 되다</h2>
+          <p id="ending-lead"></p>
+        </div>
+      </header>
+      <h3>찾아낸 정보</h3>
+      <dl id="ending-info" class="ending-info"></dl>
+      <h3>모험 기록</h3>
+      <ul id="ending-stats" class="ending-stats"></ul>
+      <div class="actions">
+        <button type="button" id="retry" class="btn gold">다시하기</button>
+        <button type="button" id="go-main" class="btn">메인으로 돌아가기</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="banner" class="banner" role="status"></div>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>
