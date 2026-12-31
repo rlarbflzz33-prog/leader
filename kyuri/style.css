@@ -706,6 +706,14 @@ button {
   height: 34px;
 }
 
+/* 메인 페이지로 가는 링크: 옆의 메뉴 버튼들과 같은 모양 */
+a.menu {
+  display: inline-flex;
+  align-items: center;
+  font-weight: bold;
+  text-decoration: none;
+}
+
 .pad {
   display: flex;
   flex-wrap: wrap;
