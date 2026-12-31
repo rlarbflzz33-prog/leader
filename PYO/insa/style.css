@@ -110,6 +110,7 @@ kbd { margin: 0 2px; padding: 1px 7px; background: #fff; color: var(--ink); font
 .menu { display: flex; gap: 10px; margin-left: auto; }
 .menu .btn { padding: 5px 11px; white-space: nowrap; }
 .menu .btn.seen::after { content: " ✓"; color: #d9ff7a; }
+.menu .main-link { background: #c9302c; text-decoration: none; text-align: center; box-shadow: 0 -3px var(--ink), 0 3px var(--ink), -3px 0 var(--ink), 3px 0 var(--ink), inset 0 3px #f08a80, inset 0 -3px #7d1a18; }
 
 /* 터치 패드 */
 .pad { position: fixed; left: 14px; right: 14px; bottom: 124px; display: none; gap: 10px; pointer-events: none; }

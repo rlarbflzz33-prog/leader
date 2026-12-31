@@ -740,6 +740,7 @@ $('start').addEventListener('click', () => {
 });
 
 cityStations.forEach((s) => $('menu').append(el('button', { type: 'button', class: 'btn', 'data-id': s.id, onclick: () => { if (mode === 'play' && !wipe) openStation(s.id); } }, s.menu)));
+$('menu').append(el('a', { class: 'btn main-link', href: '../../index.html' }, '메인으로 돌아가기'));
 drawHud(); drawQuests();
 addEventListener('resize', resize);
 
