@@ -622,10 +622,11 @@ function meetLord() {
   const all = seen.size === cityStations.length;
   const lines = ['…거꾸로 매달린 나를 찾아낸 걸 보니, 눈썰미가 보통이 아니군. 도둑들의 아지트에 온 것을 환영한다.',
     all ? '커닝시티에 숨은 수배범 PYO의 정보를 모두 찾아냈군. 축하한다! 완벽한 솜씨다.' : `방탈출에 성공한 것을 축하한다! 다만 PYO의 정보는 ${cityStations.length}개 중 ${seen.size}개만 찾았군. 돌아가서 더 찾아도 좋다.`,
-    '아, 그러고 보니 커닝시티에 붙어 있는 포스터들을 보았나? 편도영이라는 작자가 본인이 좋아하는 방탈출 포스터를 덕지덕지 붙여 놨더군. …자, 이제 너는 초보자가 아니다. 그림자처럼 빠르고 조용한 자, 도적이 될 준비가 되었나?'];
+    '아, 그러고 보니 커닝시티에 붙어 있는 포스터들을 보았나? 편도영이라는 작자가 본인이 좋아하는 방탈출 포스터를 덕지덕지 붙여 놨더군.',
+    '편도영이 이 마을 어딘가에 숨어있다는데 내가 바빠서 말이야. 한 번 찾아보는 것도 좋다네. …자, 이제 너는 초보자가 아니다. 그림자처럼 빠르고 조용한 자, 도적이 될 준비가 되었나?'];
   let i = 0; const say = speech('lord', lines[0]), p = say.querySelector('p'), acts = el('div', { class: 'actions' });
   const next = () => { i++; type(p, lines[i]); draw(); };
-  const draw = () => acts.replaceChildren(...(i < 2 ? [button('다음', true, next)] : [button('도적으로 전직하기', true, () => { $('win').close(); hero.dir = 1; mode = 'advance'; advance = 0; near = null; $('pad').hidden = true; beep(200, 900, 1.3); }), ...(all ? [] : [button('정보를 더 찾아보기', false, () => { $('win').close(); travel(CITY, 2490); })])]));
+  const draw = () => acts.replaceChildren(...(i < lines.length - 1 ? [button('다음', true, next)] : [button('도적으로 전직하기', true, () => { $('win').close(); hero.dir = 1; mode = 'advance'; advance = 0; near = null; $('pad').hidden = true; beep(200, 900, 1.3); }), ...(all ? [] : [button('정보를 더 찾아보기', false, () => { $('win').close(); travel(CITY, 2490); })])]));
   draw(); show('다크로드', () => [say, acts]); type(p, lines[0]);
 }
 
@@ -640,8 +641,7 @@ function showEnding() {
   ['map', 'sound', 'pad', 'hud'].forEach((id) => { $(id).hidden = true; }); $('ending').hidden = false; $('ending').scrollTop = 0; $('ending-title').focus({ preventScroll: true });
 }
 $('retry').addEventListener('click', () => location.reload());
-// 메인 페이지를 만든 뒤 여기에 이동할 주소를 연결하세요. 예: location.href = '../index.html';
-$('go-main').addEventListener('click', () => toast('메인 페이지는 아직 준비 중이에요'));
+$('go-main').addEventListener('click', () => { location.href = '../../index.html'; });
 
 /* =====================================================================
    6. HUD와 끌어서 옮기기
