@@ -25,7 +25,7 @@
     #bg { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; image-rendering: pixelated; }
 
     /* 게임 속 NPC 대화창. 모든 섹션이 같은 자리에 뜬다 */
-    section { min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; justify-content: center; padding: 24px 20px clamp(24px, 7vh, 72px); }
+    section { min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; justify-content: center; padding: 64px 20px clamp(24px, 7vh, 72px); }
     .dialog { position: relative; width: min(860px, 100%); padding: 8px; background: #8fb0c9; border: 2px solid #2f4a60; border-radius: 12px; box-shadow: inset 0 0 0 2px #d3e4f0, 0 10px 28px rgb(0 0 0 / 45%); }
     section[hidden] { display: none; }
     .dialog:focus { outline: none; }
@@ -39,6 +39,11 @@
     .nav a { padding: 4px 12px; font-size: 13px; line-height: 16px; color: #fff; background: #3d7a1e; border: 2px solid #24500f; border-radius: 6px; box-shadow: inset 0 1px 0 #8cc65f; font-weight: 700; text-decoration: none; }
     .nav a:hover { background: #336818; }
     .nav a:focus-visible { outline: 3px solid #c84a00; outline-offset: 3px; }
+
+    /* 메인 페이지로 가는 버튼. 대화창 테두리와 같은 색으로 왼쪽 위에 고정 */
+    .home { position: fixed; top: 16px; left: 16px; z-index: 1; padding: 6px 12px; font-size: 13px; line-height: 16px; font-weight: 700; color: #16283a; background: #8fb0c9; border: 2px solid #2f4a60; border-radius: 6px; box-shadow: inset 0 0 0 1px #d3e4f0, 0 2px 8px rgb(0 0 0 / 35%); text-decoration: none; }
+    .home:hover { background: #a9c5d9; }
+    .home:focus-visible { outline: 3px solid #c84a00; outline-offset: 3px; }
 
     /* 자기소개: 주제마다 대화창 하나 */
     .dialog h2 { margin: 0; padding: 4px 12px 10px; font-size: 22px; color: #16283a; }
@@ -59,6 +64,8 @@
 <body>
 
   <canvas id="bg" aria-hidden="true"></canvas>
+
+  <a class="home" href="../index.html">메인으로</a>
 
   <section id="hero">
     <div class="dialog" tabindex="-1">
